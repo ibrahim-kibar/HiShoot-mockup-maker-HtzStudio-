@@ -1,0 +1,3800 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HTZ Yeşil Ekran Algoritma & Paketleyici</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f3f6fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafd;
+      --text: #0f172a;
+      --muted: #526074;
+      --border: #dce3ee;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --accent-soft: #e0f2fe;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --warning: #b45309;
+      --warning-bg: #fffbeb;
+      --checker-a: #e8eef6;
+      --checker-b: #f4f7fb;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    html.dark {
+      color-scheme: dark;
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-soft: #1a2436;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #25334a;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --danger: #f87171;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --success: #34d399;
+      --success-bg: rgba(16, 185, 129, 0.14);
+      --warning: #fbbf24;
+      --warning-bg: rgba(245, 158, 11, 0.14);
+      --checker-a: #151c2c;
+      --checker-b: #0e1421;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      line-height: 1.45;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Bridge existing utility classes smoothly onto semantic theme tokens */
+    .surface-card {
+      background: var(--surface) !important;
+      border-color: var(--border) !important;
+      box-shadow: var(--shadow-sm);
+    }
+    .surface-soft {
+      background: var(--surface-soft) !important;
+      border-color: var(--border) !important;
+    }
+    .header-bar {
+      background: var(--surface) !important;
+      border-color: var(--border) !important;
+    }
+    .theme-btn {
+      background: var(--surface-soft) !important;
+      border-color: var(--border) !important;
+      color: var(--text) !important;
+    }
+    .theme-btn:hover {
+      background: var(--accent-soft) !important;
+      border-color: var(--accent) !important;
+    }
+    .accent-btn {
+      background: var(--accent) !important;
+      color: #ffffff !important;
+      border: 1px solid transparent !important;
+    }
+    html.dark .accent-btn {
+      color: #062133 !important;
+    }
+    .accent-btn:hover {
+      background: var(--accent-hover) !important;
+    }
+    .success-btn {
+      background: var(--success) !important;
+      color: #ffffff !important;
+      border: 1px solid transparent !important;
+    }
+    .success-btn:hover { filter: brightness(0.94); }
+
+    .text-main { color: var(--text) !important; }
+    .text-muted { color: var(--muted) !important; }
+    .text-accent { color: var(--accent) !important; }
+    .badge-accent {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+    }
+
+    /* Compatibility overrides for Tailwind dark classes inside JS/HTML */
+    header { background: var(--surface) !important; border-color: var(--border) !important; }
+    section.rounded-2xl, aside .ctrl-panel, .ctrl-bar {
+      background: var(--surface) !important;
+      border-color: var(--border) !important;
+      box-shadow: var(--shadow-sm);
+    }
+    .bg-slate-950\/60, .bg-slate-950\/75, .bg-slate-950\/80, .bg-slate-950\/90, .bg-slate-950\/95,
+    .bg-slate-900\/80, .bg-slate-900\/60, .bg-slate-950 {
+      background-color: var(--surface-soft) !important;
+      border-color: var(--border) !important;
+    }
+    .border-slate-800, .border-slate-800\/80, .border-slate-800\/70, .border-slate-700, .border-slate-700\/80 {
+      border-color: var(--border) !important;
+    }
+    .text-white, .text-slate-100, .text-slate-200 { color: var(--text) !important; }
+    .text-slate-300, .text-slate-400, .text-slate-500 { color: var(--muted) !important; }
+    .text-slate-700 { color: var(--border) !important; }
+    .text-emerald-300, .text-emerald-400, .text-emerald-300\/90 { color: var(--accent) !important; }
+    .text-sky-300, .text-sky-400 { color: var(--accent) !important; }
+    .text-amber-300, .text-amber-400 { color: var(--warning) !important; }
+    .text-rose-300, .text-rose-400 { color: var(--danger) !important; }
+    .bg-slate-800, .bg-slate-800\/70 {
+      background-color: var(--surface-soft) !important;
+      color: var(--text) !important;
+    }
+    .hover\:bg-slate-700:hover, .hover\:bg-slate-800\/70:hover {
+      background-color: var(--accent-soft) !important;
+    }
+    .bg-emerald-500\/20, .bg-sky-500\/20 {
+      background-color: var(--accent-soft) !important;
+      color: var(--accent) !important;
+      border-color: var(--accent) !important;
+    }
+    .bg-emerald-500, .bg-emerald-400 {
+      background-color: var(--accent) !important;
+      color: #ffffff !important;
+    }
+    html.dark .bg-emerald-500 { color: #062133 !important; }
+    .border-emerald-500\/40, .border-emerald-500\/50, .border-emerald-400, .border-sky-500\/40 {
+      border-color: var(--accent) !important;
+    }
+    .bg-rose-500\/20 {
+      background-color: var(--danger-bg) !important;
+      color: var(--danger) !important;
+      border-color: var(--danger) !important;
+    }
+    input[type="text"], select {
+      background-color: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    input[type="text"]:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .checkerboard {
+      background-color: var(--checker-b);
+      background-image:
+        linear-gradient(45deg, var(--checker-a) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--checker-a) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--checker-a) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--checker-a) 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+    }
+
+    /* Clean sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      background: var(--border);
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 17px;
+      height: 17px;
+      border-radius: 999px;
+      background: var(--accent);
+      border: 2px solid var(--surface);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 17px;
+      height: 17px;
+      border-radius: 999px;
+      background: var(--accent);
+      border: 2px solid var(--surface);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28);
+      cursor: pointer;
+    }
+    input[type="range"]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+    }
+
+    /* Stepper mode */
+    .stepper-box { display: none; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 2px; }
+    aside.stepper-mode .stepper-box { display: grid; }
+    aside.stepper-mode input[type="range"] { display: none; }
+
+    /* Accessibility */
+    button, label[for], summary, select { cursor: pointer; }
+    button:focus-visible, input[type="checkbox"]:focus-visible, select:focus-visible, label:focus-within {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Custom Scrollbar */
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+
+    /* Compact mobile ergonomics */
+    @media (max-width: 1023px) {
+      input[type="range"] { height: 7px; }
+      input[type="range"]::-webkit-slider-thumb { width: 22px; height: 22px; }
+      input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; }
+      aside.fg-compact-active [data-panel="fg"] { padding: 8px 10px !important; }
+      aside.fg-compact-active [data-panel="fg"] .space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top: 6px !important; }
+      aside.fg-compact-active [data-panel="fg"] .space-y-2\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 5px !important; }
+      aside.fg-compact-active [data-panel="fg"] .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 4px !important; }
+      aside.fg-compact-active [data-panel="fg"] .p-2\.5 { padding: 6px 8px !important; }
+      aside.fg-compact-active [data-panel="fg"] .p-2 { padding: 5px 6px !important; }
+      aside.fg-compact-active [data-panel="fg"] .fg-helper-text { display: none !important; }
+    }
+
+    /* APK Converter sub-styles */
+    .warn-box {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 11px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .warn-box.show { display: flex; }
+    .apk-status {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 10px;
+      display: none;
+      word-break: break-word;
+    }
+    .apk-status.show { display: block; }
+    .apk-status.ok { background: var(--success-bg); color: var(--success); border: 1px solid color-mix(in srgb, var(--success) 30%, transparent); }
+    .apk-status.err { background: var(--danger-bg); color: var(--danger); border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent); }
+    .apk-status.info { background: var(--accent-soft); color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); }
+
+    /* Empty state dropzone */
+    .empty-drop {
+      background: var(--surface);
+      border: 2px dashed var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow-md);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .empty-drop:hover, .empty-drop.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Help Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.52);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      backdrop-filter: blur(3px);
+    }
+    .modal-backdrop.hidden { display: none; }
+    .modal-card {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.3);
+      max-width: 560px;
+      width: 100%;
+      max-height: 86dvh;
+      overflow-y: auto;
+    }
+    #toast {
+      background: var(--surface) !important;
+      color: var(--text) !important;
+      border: 1px solid var(--accent) !important;
+    }
+    .switch-input {
+      accent-color: var(--accent);
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="h-[100dvh] lg:h-auto lg:min-h-screen flex flex-col overflow-hidden lg:overflow-x-hidden lg:overflow-y-auto">
+  <!-- Header -->
+  <header class="shrink-0 border-b z-30 lg:sticky lg:top-0">
+    <div class="max-w-[1440px] mx-auto px-2.5 sm:px-4 py-1.5 sm:py-2 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <button id="helpBtn" type="button" class="shrink-0 w-7 h-7 sm:w-8 sm:h-8 rounded-full inline-flex items-center justify-center font-bold text-sm badge-accent transition hover:opacity-85" title="Nasıl çalışır?" aria-label="Nasıl çalışır?">?</button>
+        <div class="min-w-0 leading-tight">
+          <h1 id="appTitle" class="text-xs sm:text-sm font-bold truncate">HTZ &amp; APK Studio</h1>
+          <span id="appBadge" class="hidden sm:inline-block text-[10px] font-semibold text-accent">HiShoot2i V2 · API 36</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <select id="langSelect" aria-label="Language" class="max-w-[92px] sm:max-w-[126px] px-1.5 sm:px-2 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-medium"></select>
+
+        <button id="themeBtn" type="button" class="theme-btn inline-flex items-center gap-1 px-2 py-1 sm:py-1.5 rounded-lg border text-[11px] sm:text-xs font-medium transition" title="Tema: Oto / Beyaz / Siyah">
+          <span>Oto</span>
+        </button>
+
+        <label class="cursor-pointer theme-btn inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg border text-[11px] sm:text-xs font-semibold transition">
+          <span id="uploadBtnText">Yükle</span>
+          <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,.htz,.zip,application/zip" class="hidden" />
+        </label>
+
+        <button id="downloadHtzBtn" type="button" disabled class="accent-btn inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed">
+          <span>.HTZ</span>
+        </button>
+
+        <button id="downloadApkTopBtn" type="button" disabled class="success-btn inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed">
+          <span>.APK</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Banner -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden max-w-sm rounded-xl border border-emerald-500/40 bg-[#0d1117] px-4 py-3 text-xs text-slate-100 shadow-2xl">
+    <div class="flex items-center gap-2.5">
+      <span id="toastDot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+      <span id="toastText">Hazır</span>
+    </div>
+  </div>
+
+
+  <!-- Help / Onboarding Modal -->
+  <div id="helpModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+    <div class="modal-card p-5 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 id="helpModalTitle" class="text-base font-bold">HTZ &amp; APK Studio Nasıl Çalışır?</h2>
+          <p id="helpModalSub" class="text-xs text-muted mt-0.5">Yeşil ekranlı telefon mockup görselinden tek adımda HiShoot2i V2 uyumlu .HTZ ve imzalı .APK üretin.</p>
+        </div>
+        <button id="helpCloseBtn" type="button" class="theme-btn px-2.5 py-1 rounded-lg border text-xs font-semibold">✕</button>
+      </div>
+
+      <div class="grid gap-2.5 text-xs">
+        <div class="surface-soft border rounded-xl p-3 space-y-1">
+          <div id="helpStep1T" class="font-bold text-accent">1. Görsel veya .HTZ Yükleyin</div>
+          <p id="helpStep1D" class="text-muted">Yeşil ekranlı bir telefon görseli (PNG/JPG/WebP) yüklediğinizde algoritma ekran kenarlarını, köşe radyusunu ve kamerayı otomatik algılar. Doğrudan hazır bir .htz / .zip yüklerseniz APK dönüştürücü sekmesi açılır.</p>
+        </div>
+        <div class="surface-soft border rounded-xl p-3 space-y-1">
+          <div id="helpStep2T" class="font-bold text-accent">2. Katmanlar &amp; İnce Ayar</div>
+          <p id="helpStep2D" class="text-muted"><strong>Algoritma:</strong> Kenar çizgileri ve köşe noktalarını kontrol edin (varsayılan kaydırma 0 px).<br><strong>frame.png:</strong> Ekranı oyulmuş gövde.<br><strong>Ön Plan:</strong> Kamera deliği, Dinamik Ada ve parmakları ayırın, sadece ekran içinde çalışan sürekli çizgi fırçasıyla düzeltin.<br><strong>glare.png:</strong> Cam yansımalarını kontrastla çıkarın.<br><strong>preview.png:</strong> Önizleme görseli.</p>
+        </div>
+        <div class="surface-soft border rounded-xl p-3 space-y-1">
+          <div id="helpStep3T" class="font-bold text-accent">3. Yakınlaştırma &amp; Büyüteç</div>
+          <p id="helpStep3D" class="text-muted">Mobilde iki parmakla yakınlaştırıp sürükleyebilir, masaüstünde tekerlek veya − / + düğmelerini kullanabilirsiniz. Büyüteç ile kenar piksellerini yakından inceleyin.</p>
+        </div>
+        <div class="surface-soft border rounded-xl p-3 space-y-1">
+          <div id="helpStep4T" class="font-bold text-accent">4. .HTZ ve .APK (HiShoot2i V2)</div>
+          <p id="helpStep4D" class="text-muted"><strong>.HTZ İndir:</strong> 5 kök dosyalı (frame, shadow, glare, preview, template.json) standart paket.<br><strong>.APK Oluştur:</strong> Aynı paket adını iki kez kullanırsanız önceki şablonun üzerine yazılır; farklı ad veya son ek (01) kullanın. <em>Swap Frame &amp; Glare</em> seçeneği HiShoot2i V2 uyumu içindir.</p>
+        </div>
+      </div>
+
+      <div class="flex justify-end">
+        <button id="helpOkBtn" type="button" class="accent-btn px-4 py-2 rounded-xl text-xs font-semibold">Anladım</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Layout -->
+  <main class="flex-1 min-h-0 max-w-[1440px] w-full mx-auto p-2 sm:p-4 flex flex-col lg:grid lg:grid-cols-12 gap-2.5 sm:gap-4">
+    <!-- Left: Visual Canvas & Mode Tabs -->
+    <section class="shrink-0 lg:shrink lg:col-span-8 flex flex-col bg-slate-900/70 border border-slate-800 rounded-2xl overflow-hidden">
+      <!-- Compact View Tabs + Büyüteç -->
+      <div class="px-2 py-1.5 border-b border-slate-800 flex items-center justify-between gap-1.5 bg-slate-950/60">
+        <div class="grid grid-cols-5 sm:flex items-center gap-1 flex-1 min-w-0" id="viewTabs" role="tablist" aria-label="Görünüm Sekmeleri">
+          <button data-view="algo" type="button" role="tab" aria-selected="true" class="view-tab px-1 sm:px-2.5 py-1.5 rounded-lg text-[10px] sm:text-xs font-medium transition bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 truncate">
+            Algoritma
+          </button>
+          <button data-view="frame" type="button" role="tab" aria-selected="false" class="view-tab px-1 sm:px-2.5 py-1.5 rounded-lg text-[10px] sm:text-xs font-medium transition text-slate-400 hover:text-slate-200 hover:bg-slate-800/70 border border-transparent truncate">
+            frame
+          </button>
+          <button data-view="fg" type="button" role="tab" aria-selected="false" class="view-tab px-1 sm:px-2.5 py-1.5 rounded-lg text-[10px] sm:text-xs font-medium transition text-slate-400 hover:text-slate-200 hover:bg-slate-800/70 border border-transparent truncate">
+            Ön Plan
+          </button>
+          <button data-view="glare" type="button" role="tab" aria-selected="false" class="view-tab px-1 sm:px-2.5 py-1.5 rounded-lg text-[10px] sm:text-xs font-medium transition text-slate-400 hover:text-slate-200 hover:bg-slate-800/70 border border-transparent truncate">
+            glare
+          </button>
+          <button data-view="preview" type="button" role="tab" aria-selected="false" class="view-tab px-1 sm:px-2.5 py-1.5 rounded-lg text-[10px] sm:text-xs font-medium transition text-slate-400 hover:text-slate-200 hover:bg-slate-800/70 border border-transparent truncate">
+            preview
+          </button>
+        </div>
+
+        <div id="zoomControls" class="hidden sm:inline-flex shrink-0 items-center rounded-lg border border-slate-700 bg-slate-800 overflow-hidden">
+          <button id="zoomOutBtn" type="button" class="px-2 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-700 transition" title="Uzaklaştır" aria-label="Uzaklaştır">−</button>
+          <button id="zoomResetBtn" type="button" class="px-1.5 py-1.5 text-[10px] mono font-semibold text-emerald-300 hover:bg-slate-700 border-x border-slate-700 transition min-w-[40px]" title="Sıfırla (%100)">100%</button>
+          <button id="zoomInBtn" type="button" class="px-2 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-700 transition" title="Yakınlaştır" aria-label="Yakınlaştır">+</button>
+        </div>
+
+        <button id="loupeBtn" type="button" class="shrink-0 inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-[10px] sm:text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition" title="Önizleme Büyüteci">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7" />
+            <path stroke-linecap="round" d="M21 21l-4.35-4.35M11 8v6M8 11h6" />
+          </svg>
+          <span>Büyüteç</span>
+        </button>
+
+        <div class="hidden md:flex items-center gap-2 text-[11px] text-slate-400 mono pl-1">
+          <span id="dimBadge">0 × 0 px</span>
+          <span class="text-slate-700">|</span>
+          <span id="cursorCoord">x: -, y: -</span>
+        </div>
+      </div>
+
+      <!-- Canvas Area -->
+      <div id="canvasDropZone" class="relative h-[38dvh] sm:h-[44dvh] lg:h-auto lg:flex-1 lg:min-h-[560px] checkerboard flex items-center justify-center p-1.5 sm:p-4 overflow-hidden select-none">
+        <div id="emptyDropzone" class="empty-drop absolute inset-3 sm:inset-6 z-10 flex flex-col items-center justify-center text-center p-4 sm:p-6 gap-3 cursor-pointer" role="button" tabindex="0">
+          <div class="w-12 h-12 rounded-2xl badge-accent flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
+            </svg>
+          </div>
+          <div class="space-y-1 max-w-md">
+            <h2 id="emptyTitle" class="text-sm sm:text-base font-bold">Yeşil ekranlı telefon görseli veya .HTZ yükleyin</h2>
+            <p id="emptySub" class="text-[11px] sm:text-xs text-muted">PNG / JPG / WebP mockup seçerseniz kenar, radyus ve katmanlar otomatik çıkarılır. Mevcut bir .htz / .zip yüklerseniz doğrudan imzalı .APK (HiShoot2i V2) üretebilirsiniz.</p>
+          </div>
+          <div class="flex flex-wrap justify-center gap-1.5 text-[10px] sm:text-[11px] font-semibold">
+            <span id="emptyChip1" class="px-2.5 py-1 rounded-full badge-accent">1. Kenar &amp; Radyus</span>
+            <span id="emptyChip2" class="px-2.5 py-1 rounded-full badge-accent">2. Ön Plan &amp; Yansıma</span>
+            <span id="emptyChip3" class="px-2.5 py-1 rounded-full badge-accent">3. .HTZ / .APK</span>
+          </div>
+        </div>
+        <canvas id="displayCanvas" class="hidden max-w-full max-h-full lg:max-h-[680px] rounded-lg object-contain cursor-crosshair"></canvas>
+        <canvas id="loupeCanvas" width="136" height="136" class="hidden pointer-events-none absolute z-20 rounded-full border-2 border-emerald-400 shadow-2xl bg-slate-950"></canvas>
+        <button id="mobileZoomReset" type="button" class="hidden sm:hidden absolute top-2 right-2 z-20 px-2 py-1 rounded-lg bg-slate-950/90 border border-emerald-500/50 text-[10px] mono font-semibold text-emerald-300">100% ↺</button>
+      </div>
+
+      <!-- Ultra-Compact Collapsible Status Strip -->
+      <div class="border-t border-slate-800 bg-slate-950/75 text-[11px] text-slate-400">
+        <div class="px-2.5 py-1.5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 mono truncate">
+            <span id="statusDot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+            <span>R: <strong id="measuredRBadge" class="text-emerald-300">0 px</strong></span>
+            <span class="text-slate-700">|</span>
+            <span>Ada: <strong id="islandBadge" class="text-amber-300">0 px</strong></span>
+          </div>
+          <button id="toggleInfoBtn" type="button" class="shrink-0 px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-300 border border-slate-700 transition">
+            Detay ▾
+          </button>
+        </div>
+
+        <div id="algoInfoDrawer" class="hidden px-2.5 pb-2 pt-1 border-t border-slate-800/70 space-y-1.5">
+          <div id="algoStatus" class="flex items-center gap-2 text-[11px] text-slate-300">
+            <span id="algoStatusMsg">Başlamak için yeşil ekranlı bir telefon görseli veya .htz dosyası yükleyin.</span>
+          </div>
+          <div id="algoLegend" class="flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-slate-400">
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-sky-400/40 border border-sky-400"></span>Kenar Dikdörtgeni</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-0.5 bg-amber-400"></span>Kenar Çizgisi</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-500 border border-white"></span>Kesişim Noktası</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm border border-emerald-400"></span>Radyus &amp; Kesim</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: Controls & HTZ Output -->
+    <aside class="flex-1 min-h-0 lg:flex-none lg:col-span-4 flex flex-col gap-1.5 lg:gap-3 overflow-y-auto lg:overflow-visible pb-1 lg:pb-0 custom-scroll">
+      <!-- Control Mode & Mobile Category Bar -->
+      <div class="shrink-0 flex items-center gap-1.5 sticky top-0 z-10 bg-slate-950/95 p-1 rounded-xl border border-slate-800">
+        <div id="mobileCtrlTabs" class="lg:hidden flex-1 grid grid-cols-4 gap-1">
+          <button data-ctrl="edges" type="button" class="ctrl-tab py-1.5 px-1 rounded-lg text-[10px] font-semibold transition bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 truncate">Kenar</button>
+          <button data-ctrl="frame" type="button" class="ctrl-tab py-1.5 px-1 rounded-lg text-[10px] font-semibold transition text-slate-400 hover:text-slate-200 border border-transparent truncate">Ön Plan</button>
+          <button data-ctrl="glare" type="button" class="ctrl-tab py-1.5 px-1 rounded-lg text-[10px] font-semibold transition text-slate-400 hover:text-slate-200 border border-transparent truncate">Kontrast</button>
+          <button data-ctrl="htz" type="button" class="ctrl-tab py-1.5 px-1 rounded-lg text-[10px] font-semibold transition text-slate-400 hover:text-slate-200 border border-transparent truncate">HTZ/APK</button>
+        </div>
+        <button id="inputModeBtn" type="button" class="shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition lg:w-full" title="Kaydırıcı veya -/+ düğme modu arasında geçiş yap">
+          Mod: Slider
+        </button>
+      </div>
+
+      <!-- Panel 1: Green Detection & Geometry -->
+      <div data-panel="edges" class="ctrl-panel bg-slate-900/70 border border-slate-800 rounded-2xl p-2.5 sm:p-3.5 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">Kenar &amp; Radyus</h2>
+          <div class="flex items-center gap-1.5">
+            <button id="autoRBtn" type="button" class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25">Oto R</button>
+            <button id="recalcBtn" type="button" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">Yenile</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-x-3 gap-y-2">
+          <div class="space-y-0.5">
+            <div class="flex justify-between text-[11px]">
+              <label for="greenTol" class="text-slate-300">Yeşil Tol.</label>
+              <span id="greenTolVal" class="mono text-emerald-300">50</span>
+            </div>
+            <input id="greenTol" type="range" min="15" max="95" value="50" class="w-full" />
+          </div>
+          <div class="space-y-0.5">
+            <div class="flex justify-between text-[11px]">
+              <label for="edgeOffset" class="text-slate-300">Kenar Kaydır</label>
+              <span id="edgeOffsetVal" class="mono text-amber-300">+1 px</span>
+            </div>
+            <input id="edgeOffset" type="range" min="-5" max="6" step="1" value="0" class="w-full" />
+          </div>
+          <div class="space-y-0.5">
+            <div class="flex justify-between text-[11px]">
+              <label for="rLT" class="text-slate-400">Sol Üst R</label>
+              <span id="rLTVal" class="mono text-emerald-300">0 px</span>
+            </div>
+            <input id="rLT" type="range" min="0" max="180" step="1" value="0" class="w-full" />
+          </div>
+          <div class="space-y-0.5">
+            <div class="flex justify-between text-[11px]">
+              <label for="rRT" class="text-slate-400">Sağ Üst R</label>
+              <span id="rRTVal" class="mono text-emerald-300">0 px</span>
+            </div>
+            <input id="rRT" type="range" min="0" max="180" step="1" value="0" class="w-full" />
+          </div>
+          <div class="space-y-0.5">
+            <div class="flex justify-between text-[11px]">
+              <label for="rLB" class="text-slate-400">Sol Alt R</label>
+              <span id="rLBVal" class="mono text-emerald-300">0 px</span>
+            </div>
+            <input id="rLB" type="range" min="0" max="180" step="1" value="0" class="w-full" />
+          </div>
+          <div class="space-y-0.5">
+            <div class="flex justify-between text-[11px]">
+              <label for="rRB" class="text-slate-400">Sağ Alt R</label>
+              <span id="rRBVal" class="mono text-emerald-300">0 px</span>
+            </div>
+            <input id="rRB" type="range" min="0" max="180" step="1" value="0" class="w-full" />
+          </div>
+          <div class="space-y-0.5">
+            <div class="flex justify-between text-[11px]">
+              <label for="featherSlider" class="text-slate-300">Yumuşatma</label>
+              <span id="featherVal" class="mono text-sky-300">1.4 px</span>
+            </div>
+            <input id="featherSlider" type="range" min="0.5" max="4" step="0.1" value="1.4" class="w-full" />
+          </div>
+          <div class="space-y-0.5">
+            <div class="flex justify-between text-[11px]">
+              <label for="despillSlider" class="text-slate-300">Hare Sil</label>
+              <span id="despillVal" class="mono text-sky-300">85%</span>
+            </div>
+            <input id="despillSlider" type="range" min="0" max="100" step="5" value="85" class="w-full" />
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Panel: Frame (Ön Plan: Kompakt, Kaydırmasız) -->
+      <div data-panel="frame" class="ctrl-panel hidden lg:block bg-slate-900/70 border border-slate-800 rounded-2xl p-2.5 sm:p-3.5 space-y-2">
+        <div class="flex items-center justify-between gap-1.5 flex-wrap">
+          <div class="flex items-center gap-2.5">
+            <label class="flex items-center gap-1.5 cursor-pointer select-none">
+              <input id="preserveNonGreen" type="checkbox" checked class="w-3.5 h-3.5 accent-emerald-500 rounded" />
+              <span class="text-[11px] font-semibold text-slate-200">Koru</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer select-none">
+              <input id="moveFgToGlare" type="checkbox" checked class="w-3.5 h-3.5 accent-emerald-500 rounded" />
+              <span class="text-[11px] font-medium text-emerald-300">glare'a Taşı</span>
+            </label>
+            <label class="flex items-center gap-1 cursor-pointer select-none">
+              <input id="highlightFg" type="checkbox" checked class="w-3.5 h-3.5 accent-emerald-500 rounded" />
+              <span class="text-[11px] font-medium text-slate-300">Belli Et</span>
+            </label>
+          </div>
+          <span id="camDetectBadge" class="shrink-0 text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">Bekleniyor</span>
+        </div>
+
+        <div id="camShapeBtns" class="grid grid-cols-3 gap-1">
+          <button data-shape="raw" type="button" class="cam-shape-btn py-1 px-1 rounded-lg text-[10px] sm:text-[11px] font-semibold transition bg-slate-900 text-slate-300 border border-slate-800 truncate">Orijinal</button>
+          <button data-shape="circle" type="button" class="cam-shape-btn py-1 px-1 rounded-lg text-[10px] sm:text-[11px] font-semibold transition bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 truncate">Yuvarlak</button>
+          <button data-shape="pill" type="button" class="cam-shape-btn py-1 px-1 rounded-lg text-[10px] sm:text-[11px] font-semibold transition bg-slate-900 text-slate-300 border border-slate-800 truncate">Dinamik Ada</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-x-3 gap-y-1">
+          <div class="space-y-0.5">
+            <div class="flex justify-between text-[10px] sm:text-[11px]">
+              <label for="camScale" class="text-slate-300">Kamera Boy.</label>
+              <span id="camScaleVal" class="mono text-emerald-300">100%</span>
+            </div>
+            <input id="camScale" type="range" min="50" max="180" step="2" value="100" class="w-full" />
+          </div>
+          <div class="space-y-0.5">
+            <div class="flex justify-between text-[10px] sm:text-[11px]">
+              <label for="fgFeather" class="text-slate-300">Kamera Yum.</label>
+              <span id="fgFeatherVal" class="mono text-emerald-300">35%</span>
+            </div>
+            <input id="fgFeather" type="range" min="2" max="60" step="2" value="35" class="w-full" />
+          </div>
+          <div class="space-y-0.5">
+            <div class="flex justify-between text-[10px] sm:text-[11px]">
+              <label for="fgContrast" class="text-slate-300">Kontrast</label>
+              <span id="fgContrastVal" class="mono text-emerald-300">150%</span>
+            </div>
+            <input id="fgContrast" type="range" min="50" max="400" step="10" value="150" class="w-full" />
+          </div>
+          <div class="space-y-0.5">
+            <div class="flex justify-between text-[10px] sm:text-[11px]">
+              <label for="fgThresh" class="text-slate-300">Eşik</label>
+              <span id="fgThreshVal" class="mono text-emerald-300">30</span>
+            </div>
+            <input id="fgThresh" type="range" min="5" max="90" step="2" value="30" class="w-full" />
+          </div>
+        </div>
+
+        <!-- Compact Frame Brush Row -->
+        <div class="pt-1.5 border-t border-slate-800/80 space-y-1.5">
+          <div class="grid grid-cols-4 gap-1" id="brushModeBtns">
+            <button data-brush="off" type="button" class="brush-btn py-1 px-1 rounded-lg text-[10px] sm:text-[11px] font-semibold transition bg-slate-800 text-slate-200 border border-slate-600">Kapalı</button>
+            <button data-brush="add" type="button" class="brush-btn py-1 px-1 rounded-lg text-[10px] sm:text-[11px] font-semibold transition bg-slate-900 text-emerald-300 border border-slate-800 hover:border-emerald-500/40">+ Ekle</button>
+            <button data-brush="erase" type="button" class="brush-btn py-1 px-1 rounded-lg text-[10px] sm:text-[11px] font-semibold transition bg-slate-900 text-rose-300 border border-slate-800 hover:border-rose-500/40">− Sil</button>
+            <button id="clearBrushBtn" type="button" class="py-1 px-1 rounded-lg text-[10px] sm:text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Sıfırla</button>
+          </div>
+          <div class="space-y-0.5">
+            <div class="flex justify-between text-[10px] sm:text-[11px]">
+              <label for="brushSize" class="text-slate-300">Fırça Boyutu</label>
+              <span id="brushSizeVal" class="mono text-emerald-300">18 px</span>
+            </div>
+            <input id="brushSize" type="range" min="4" max="60" step="2" value="18" class="w-full" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 2: Contrast & Reflection Separator -->
+      <div data-panel="glare" class="ctrl-panel hidden lg:block bg-slate-900/70 border border-slate-800 rounded-2xl p-3.5 sm:p-4 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-sky-400">2. Kontrast &amp; Yansıma Ayırıcı (glare.png)</h2>
+          <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+            <input id="enableGlare" type="checkbox" checked class="w-3.5 h-3.5 accent-sky-500 rounded" />
+            <span>Aktif</span>
+          </label>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs">
+            <label for="contrastSlider" class="text-slate-300 font-medium">Kontrast Artırma</label>
+            <span id="contrastVal" class="mono text-sky-300">180%</span>
+          </div>
+          <input id="contrastSlider" type="range" min="50" max="450" step="5" value="180" class="w-full" />
+          <p class="text-[11px] text-slate-400">Kontrastı artırarak ekran üzerindeki ışık yansımalarını ayırın.</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <label for="glareThresh" class="text-slate-300">Parlaklık Eşiği</label>
+              <span id="glareThreshVal" class="mono text-sky-300">42</span>
+            </div>
+            <input id="glareThresh" type="range" min="0" max="150" step="2" value="42" class="w-full" />
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <label for="glareStrength" class="text-slate-300">Yansıma Gücü</label>
+              <span id="glareStrengthVal" class="mono text-sky-300">90%</span>
+            </div>
+            <input id="glareStrength" type="range" min="10" max="180" step="5" value="90" class="w-full" />
+          </div>
+        </div>
+
+
+      </div>
+
+      <!-- Panel 3: HTZ Coordinates, Package & APK Converter (HiShoot2i V2) -->
+      <div data-panel="htz" class="ctrl-panel hidden lg:block rounded-2xl border p-3.5 sm:p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 id="lblPanel3Title" class="text-xs font-bold uppercase tracking-wider text-accent">3. HTZ &amp; APK Paketleyici</h2>
+          <button id="copyJsonBtn" type="button" class="theme-btn text-[11px] px-2.5 py-1 rounded-lg border font-medium transition">
+            JSON Kopyala
+          </button>
+        </div>
+
+        <!-- External HTZ loaded indicator -->
+        <div id="externalHtzBanner" class="hidden surface-soft border rounded-xl p-2.5 text-[11px] flex items-center gap-2.5">
+          <img id="externalHtzThumb" class="w-10 h-14 object-contain rounded border" alt="HTZ" />
+          <div id="externalHtzMeta" class="min-w-0 flex-1 space-y-0.5 text-muted"></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label id="lblTplName" for="tplName" class="block text-[11px] text-muted mb-1 font-medium">Şablon Adı</label>
+            <input id="tplName" type="text" value="Phone_Template_01" class="w-full px-2.5 py-1.5 rounded-lg text-xs" />
+          </div>
+          <div>
+            <label id="lblTplAuthor" for="tplAuthor" class="block text-[11px] text-muted mb-1 font-medium">Yazar</label>
+            <input id="tplAuthor" type="text" value="HTZ Studio" class="w-full px-2.5 py-1.5 rounded-lg text-xs" />
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label id="lblPkgName" for="apkPackageInput" class="block text-[11px] text-muted font-medium">APK Paket Adı (HiShoot2i V2)</label>
+          <input id="apkPackageInput" type="text" value="com.htzstudio.template.phone_template_01" class="w-full px-2.5 py-1.5 rounded-lg text-xs mono" />
+          <div id="apkDupWarnBox" class="warn-box">
+            <span id="apkDupWarnText">Bu paket adı daha önce kullanıldı! Aynı paket adı yeni şablon oluşturmaz, öncekini günceller.</span>
+            <div>
+              <button type="button" id="apkQuickSuffixBtn" class="text-[11px] font-bold underline">+ Takı Ekle (01)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="surface-soft border rounded-xl p-2.5 space-y-2 text-xs">
+          <label class="flex items-center justify-between gap-2 cursor-pointer">
+            <span id="lblRemember" class="text-[11px] font-medium">İsim ve paket adını hatırla</span>
+            <input type="checkbox" id="apkRememberSwitch" class="switch-input" checked />
+          </label>
+          <label class="flex items-center justify-between gap-2 cursor-pointer">
+            <span id="lblSwapFG" class="text-[11px] font-medium">Swap Frame &amp; Glare</span>
+            <input type="checkbox" id="apkSwapFGSwitch" class="switch-input" checked />
+          </label>
+
+          <button type="button" id="apkMoreToggleBtn" class="text-[11px] font-semibold text-accent hover:underline">Daha fazla seçenek</button>
+          <div id="apkMoreBox" class="hidden pt-2 border-t space-y-2">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label id="lblVersion" for="apkVersionInput" class="block text-[10px] text-muted mb-1">Sürüm</label>
+                <input id="apkVersionInput" type="text" value="0.1" class="w-full px-2 py-1 rounded-lg text-xs" />
+              </div>
+              <div>
+                <label id="lblSuffix" for="apkSuffixInput" class="block text-[10px] text-muted mb-1">Paket Son Eki</label>
+                <div class="flex gap-1">
+                  <input id="apkSuffixInput" type="text" value="01" class="w-full px-2 py-1 rounded-lg text-xs min-w-0" />
+                  <button id="apkApplySuffixBtn" type="button" class="theme-btn px-2 py-1 rounded-lg border text-[10px] font-semibold shrink-0">+Ek</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="border-t pt-1.5">
+            <button type="button" id="apkHistoryToggleBtn" class="w-full flex items-center justify-between text-[11px] font-semibold text-muted">
+              <span id="apkHistoryTitle">Önceki Paket Adları (0)</span>
+              <span id="apkHistoryArrow">▾</span>
+            </button>
+            <div id="apkHistoryBody" class="hidden mt-1.5 space-y-1 max-h-28 overflow-y-auto custom-scroll"></div>
+          </div>
+        </div>
+
+        <button id="convertApkBtn" type="button" disabled class="success-btn w-full py-2.5 px-3 rounded-xl text-xs font-bold transition disabled:opacity-40 disabled:cursor-not-allowed">
+          APK Oluştur ve İndir (HiShoot2i V2)
+        </button>
+        <div id="apkStatusBox" class="apk-status"></div>
+
+        <!-- 4 Corner Coordinate Grid -->
+        <div id="coordGridWrap" class="grid grid-cols-2 gap-2 text-[11px] mono">
+          <div class="surface-soft border rounded-lg px-2.5 py-1.5">
+            <span class="text-muted block text-[10px]">Sol Üst (LT)</span>
+            <span id="coordLT" class="text-accent font-semibold">0, 0</span>
+          </div>
+          <div class="surface-soft border rounded-lg px-2.5 py-1.5">
+            <span class="text-muted block text-[10px]">Sağ Üst (RT)</span>
+            <span id="coordRT" class="text-accent font-semibold">0, 0</span>
+          </div>
+          <div class="surface-soft border rounded-lg px-2.5 py-1.5">
+            <span class="text-muted block text-[10px]">Sol Alt (LB)</span>
+            <span id="coordLB" class="text-accent font-semibold">0, 0</span>
+          </div>
+          <div class="surface-soft border rounded-lg px-2.5 py-1.5">
+            <span class="text-muted block text-[10px]">Sağ Alt (RB)</span>
+            <span id="coordRB" class="text-accent font-semibold">0, 0</span>
+          </div>
+        </div>
+
+        <pre id="jsonPreview" class="surface-soft border rounded-xl p-2.5 text-[11px] mono text-accent overflow-x-auto max-h-36 custom-scroll"></pre>
+
+        <div class="grid grid-cols-3 gap-1.5">
+          <button data-dl="frame" type="button" class="dl-layer theme-btn px-2 py-1.5 rounded-lg text-[11px] border font-medium transition">frame.png</button>
+          <button data-dl="glare" type="button" class="dl-layer theme-btn px-2 py-1.5 rounded-lg text-[11px] border font-medium transition">glare.png</button>
+          <button data-dl="preview" type="button" class="dl-layer theme-btn px-2 py-1.5 rounded-lg text-[11px] border font-medium transition">preview.png</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    (() => {
+      // --- State ---
+      const state = {
+        width: 0,
+        height: 0,
+        srcImageData: null,
+        greenMask: null,       // Uint8Array (0 or 1) of largest connected green component
+        rawGreenScore: null,   // Float32Array (0..1) greenness per pixel
+        analysis: null,        // { bands, lines, corners, autoRadius, islandPixels }
+        currentView: 'algo',   // 'algo' | 'frame' | 'glare' | 'preview'
+        loupeActive: false,
+        stepperMode: false,
+        camShape: 'circle',   // 'raw' | 'circle' | 'pill'
+        brushMode: 'off',     // 'off' | 'add' | 'erase'
+        manualFrameEdit: null, // Int8Array (0=auto, 1=keep/add, -1=erase)
+        isPainting: false,
+        lastBrushPt: null,
+        lastSdfArr: null,
+        paintRafPending: false,
+        themePref: 'auto',
+        externalHtz: null,  // 'auto' | 'light' | 'dark'
+        zoom: 1,
+        panX: 0,
+        panY: 0,
+        isPinching: false,
+        isPanning: false,
+        pinchStartDist: 0,
+        pinchStartZoom: 1,
+        pinchStartMid: { x: 0, y: 0 },
+        pinchStartPan: { x: 0, y: 0 },
+        panStart: { x: 0, y: 0 },
+        manualRadii: null,     // null => use per-corner autoRadii
+      };
+
+      // Offscreen canvases for the 5 HTZ layers
+      const srcCanvas = document.createElement('canvas');
+      const frameCanvas = document.createElement('canvas');
+      const shadowCanvas = document.createElement('canvas');
+      const glareCanvas = document.createElement('canvas');
+      const fgHighlightCanvas = document.createElement('canvas');
+      const fgCanvas = document.createElement('canvas');
+      const previewCanvas = document.createElement('canvas');
+
+      const displayCanvas = document.getElementById('displayCanvas');
+      const dctx = displayCanvas.getContext('2d');
+
+      // Controls
+      const els = {
+        fileInput: document.getElementById('fileInput'),
+        downloadHtzBtn: document.getElementById('downloadHtzBtn'),
+        recalcBtn: document.getElementById('recalcBtn'),
+        autoRBtn: document.getElementById('autoRBtn'),
+        copyJsonBtn: document.getElementById('copyJsonBtn'),
+        greenTol: document.getElementById('greenTol'),
+        greenTolVal: document.getElementById('greenTolVal'),
+        edgeOffset: document.getElementById('edgeOffset'),
+        edgeOffsetVal: document.getElementById('edgeOffsetVal'),
+        rLT: document.getElementById('rLT'),
+        rLTVal: document.getElementById('rLTVal'),
+        rRT: document.getElementById('rRT'),
+        rRTVal: document.getElementById('rRTVal'),
+        rLB: document.getElementById('rLB'),
+        rLBVal: document.getElementById('rLBVal'),
+        rRB: document.getElementById('rRB'),
+        rRBVal: document.getElementById('rRBVal'),
+        featherSlider: document.getElementById('featherSlider'),
+        featherVal: document.getElementById('featherVal'),
+        despillSlider: document.getElementById('despillSlider'),
+        despillVal: document.getElementById('despillVal'),
+        preserveNonGreen: document.getElementById('preserveNonGreen'),
+        enableGlare: document.getElementById('enableGlare'),
+        highlightFg: document.getElementById('highlightFg'),
+        fgContrast: document.getElementById('fgContrast'),
+        fgContrastVal: document.getElementById('fgContrastVal'),
+        fgThresh: document.getElementById('fgThresh'),
+        fgThreshVal: document.getElementById('fgThreshVal'),
+        fgFeather: document.getElementById('fgFeather'),
+        fgFeatherVal: document.getElementById('fgFeatherVal'),
+        camDetectBadge: document.getElementById('camDetectBadge'),
+        moveFgToGlare: document.getElementById('moveFgToGlare'),
+        camScale: document.getElementById('camScale'),
+        camScaleVal: document.getElementById('camScaleVal'),
+        brushSize: document.getElementById('brushSize'),
+        brushSizeVal: document.getElementById('brushSizeVal'),
+        clearBrushBtn: document.getElementById('clearBrushBtn'),
+        loupeBtn: document.getElementById('loupeBtn'),
+        loupeCanvas: document.getElementById('loupeCanvas'),
+        canvasDropZone: document.getElementById('canvasDropZone'),
+        contrastSlider: document.getElementById('contrastSlider'),
+        contrastVal: document.getElementById('contrastVal'),
+        glareThresh: document.getElementById('glareThresh'),
+        glareThreshVal: document.getElementById('glareThreshVal'),
+        glareStrength: document.getElementById('glareStrength'),
+        glareStrengthVal: document.getElementById('glareStrengthVal'),
+        tplName: document.getElementById('tplName'),
+        tplAuthor: document.getElementById('tplAuthor'),
+        dimBadge: document.getElementById('dimBadge'),
+        cursorCoord: document.getElementById('cursorCoord'),
+        algoStatus: document.getElementById('algoStatus'),
+        measuredRBadge: document.getElementById('measuredRBadge'),
+        islandBadge: document.getElementById('islandBadge'),
+        algoLegend: document.getElementById('algoLegend'),
+        toggleInfoBtn: document.getElementById('toggleInfoBtn'),
+        algoInfoDrawer: document.getElementById('algoInfoDrawer'),
+        inputModeBtn: document.getElementById('inputModeBtn'),
+        themeBtn: document.getElementById('themeBtn'),
+        zoomInBtn: document.getElementById('zoomInBtn'),
+        zoomOutBtn: document.getElementById('zoomOutBtn'),
+        zoomResetBtn: document.getElementById('zoomResetBtn'),
+        mobileZoomReset: document.getElementById('mobileZoomReset'),
+        coordLT: document.getElementById('coordLT'),
+        coordRT: document.getElementById('coordRT'),
+        coordLB: document.getElementById('coordLB'),
+        coordRB: document.getElementById('coordRB'),
+        jsonPreview: document.getElementById('jsonPreview'),
+        toast: document.getElementById('toast'),
+        toastText: document.getElementById('toastText'),
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        els.toastText.textContent = msg;
+        els.toast.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => els.toast.classList.add('hidden'), 2800);
+      }
+
+      function clamp(v, lo, hi) {
+        return v < lo ? lo : v > hi ? hi : v;
+      }
+
+      function smoothstep(edge0, edge1, x) {
+        const t = clamp((x - edge0) / (edge1 - edge0 || 1e-6), 0, 1);
+        return t * t * (3 - 2 * t);
+      }
+
+      // --- 1. Synthetic Demo Device Generator (Green screen + rounded corners + camera hole + reflections) ---
+      function generateDemoDevice() {
+        const W = 720;
+        const H = 1280;
+        const c = document.createElement('canvas');
+        c.width = W;
+        c.height = H;
+        const ctx = c.getContext('2d');
+
+        // Transparent outer background
+        ctx.clearRect(0, 0, W, H);
+
+        // Phone outer body
+        const bx = 96, by = 72, bw = 528, bh = 1136, br = 76;
+        const bodyGrad = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
+        bodyGrad.addColorStop(0, '#2a3346');
+        bodyGrad.addColorStop(0.5, '#111827');
+        bodyGrad.addColorStop(1, '#1e293b');
+
+        ctx.save();
+        roundRectPath(ctx, bx, by, bw, bh, br);
+        ctx.fillStyle = bodyGrad;
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#475569';
+        ctx.stroke();
+        ctx.restore();
+
+        // Side buttons
+        ctx.fillStyle = '#334155';
+        roundRectPath(ctx, bx - 5, by + 210, 5, 72, 2);
+        ctx.fill();
+        roundRectPath(ctx, bx + bw, by + 260, 5, 110, 2);
+        ctx.fill();
+
+        // Green screen area
+        const sx = 126, sy = 104, sw = 468, sh = 1072, sr = 52;
+        ctx.save();
+        roundRectPath(ctx, sx, sy, sw, sh, sr);
+        ctx.fillStyle = '#00e639';
+        ctx.fill();
+        ctx.restore();
+
+        // Diagonal glass reflection across the green screen (for Contrast / Glare separator testing)
+        ctx.save();
+        roundRectPath(ctx, sx, sy, sw, sh, sr);
+        ctx.clip();
+
+        const glare1 = ctx.createLinearGradient(sx, sy, sx + sw, sy + sh * 0.65);
+        glare1.addColorStop(0, 'rgba(255,255,255,0.0)');
+        glare1.addColorStop(0.38, 'rgba(255,255,255,0.22)');
+        glare1.addColorStop(0.45, 'rgba(255,255,255,0.42)');
+        glare1.addColorStop(0.52, 'rgba(255,255,255,0.14)');
+        glare1.addColorStop(1, 'rgba(255,255,255,0.0)');
+        ctx.fillStyle = glare1;
+        ctx.fillRect(sx, sy, sw, sh);
+
+        // Soft studio light reflection streak
+        ctx.beginPath();
+        ctx.moveTo(sx - 40, sy + 280);
+        ctx.lineTo(sx + sw + 40, sy + 60);
+        ctx.lineTo(sx + sw + 40, sy + 150);
+        ctx.lineTo(sx - 40, sy + 370);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(255,255,255,0.26)';
+        ctx.fill();
+        ctx.restore();
+
+        // Dynamic Island / Camera Notch inside green screen (non-green island!)
+        ctx.save();
+        const dw = 132, dh = 36, dx = W / 2 - dw / 2, dy = sy + 22;
+        roundRectPath(ctx, dx, dy, dw, dh, 18);
+        ctx.fillStyle = '#0b0f19';
+        ctx.fill();
+        // Lens highlight inside island
+        ctx.beginPath();
+        ctx.arc(dx + dw - 24, dy + dh / 2, 7, 0, Math.PI * 2);
+        ctx.fillStyle = '#1e293b';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(dx + dw - 22, dy + dh / 2 - 2, 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fill();
+        ctx.restore();
+
+        loadImageIntoPipeline(c);
+        showToast('Örnek cihaz yüklendi: Yeşil ekran, yuvarlatılmış köşeler, kamera adası ve cam yansıması.');
+      }
+
+      function roundRectPath(ctx, x, y, w, h, r) {
+        const rad = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rad, y);
+        ctx.lineTo(x + w - rad, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+        ctx.lineTo(x + w, y + h - rad);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+        ctx.lineTo(x + rad, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+        ctx.lineTo(x, y + rad);
+        ctx.quadraticCurveTo(x, y, x + rad, y);
+        ctx.closePath();
+      }
+
+      function loadImageIntoPipeline(imgOrCanvas) {
+        state.externalHtz = null;
+        if (els.externalHtzBanner) els.externalHtzBanner.classList.add('hidden');
+        if (els.emptyDropzone) els.emptyDropzone.classList.add('hidden');
+        if (els.displayCanvas) els.displayCanvas.classList.remove('hidden');
+        if (els.convertApkBtn) els.convertApkBtn.disabled = false;
+        if (els.downloadApkTopBtn) els.downloadApkTopBtn.disabled = false;
+        if (els.downloadHtzBtn) els.downloadHtzBtn.disabled = false;
+        const W = imgOrCanvas.width;
+        const H = imgOrCanvas.height;
+        state.width = W;
+        state.height = H;
+
+        [srcCanvas, frameCanvas, shadowCanvas, glareCanvas, fgHighlightCanvas, fgCanvas, previewCanvas, displayCanvas].forEach(cv => {
+          cv.width = W;
+          cv.height = H;
+        });
+
+        const sctx = srcCanvas.getContext('2d', { willReadFrequently: true });
+        sctx.clearRect(0, 0, W, H);
+        sctx.drawImage(imgOrCanvas, 0, 0);
+        state.srcImageData = sctx.getImageData(0, 0, W, H);
+        state.manualRadii = null;
+        state.manualFrameEdit = new Int8Array(W * H);
+        if (typeof applyPreviewTransform === 'function') { state.zoom = 1; state.panX = 0; state.panY = 0; applyPreviewTransform(); }
+
+        els.dimBadge.textContent = `${W} × ${H} px`;
+        runFullAlgorithm();
+      }
+
+      // --- 2. Green Screen Detection + Largest Connected Component ---
+      function computeGreenness() {
+        const { width: W, height: H, srcImageData } = state;
+        const data = srcImageData.data;
+        const n = W * H;
+        const tol = Number(els.greenTol.value); // 15..95
+
+        // Map tolerance (15..95) to Hue range and green dominance
+        const hueMin = 75 - (tol - 50) * 0.45;
+        const hueMax = 165 + (tol - 50) * 0.45;
+        const minSat = clamp(0.32 - (tol - 50) * 0.0035, 0.08, 0.6);
+        const minDom = clamp(28 - (tol - 50) * 0.45, 4, 70);
+
+        const greenScore = new Float32Array(n);
+        const bin = new Uint8Array(n);
+
+        for (let i = 0; i < n; i++) {
+          const idx = i * 4;
+          const a = data[idx + 3];
+          if (a < 20) continue;
+
+          const r = data[idx];
+          const g = data[idx + 1];
+          const b = data[idx + 2];
+
+          const maxRB = r > b ? r : b;
+          const dom = g - maxRB;
+          if (dom <= 0) continue;
+
+          const maxC = g > maxRB ? g : maxRB;
+          const minC = r < b ? (r < g ? r : g) : (b < g ? b : g);
+          const delta = maxC - minC;
+          if (delta < 12) continue;
+
+          const sat = delta / (maxC || 1);
+          // Since g is maxC (dom > 0), hue is around 120 deg:
+          let hue = 60 * (((b - r) / delta) + 2);
+          if (hue < 0) hue += 360;
+
+          // Combined HSV + YCbCr green-chroma scoring so bright reflections stay inside the screen mask
+          const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+          const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+          const ycbcrGreen = (128 - cb) + (128 - cr) * 0.85; // strongly positive on pure & reflected greens
+
+          if (hue >= hueMin && hue <= hueMax && sat >= minSat * 0.88 && dom >= minDom * 0.45) {
+            const scoreDom = smoothstep(minDom * 0.4, minDom * 1.4, dom);
+            const scoreSat = smoothstep(minSat * 0.65, minSat * 1.3, sat);
+            const scoreChroma = smoothstep(10, 48, ycbcrGreen);
+            const score = clamp(scoreDom * scoreSat * 0.78 + scoreChroma * 0.22, 0, 1);
+            greenScore[i] = score;
+            if (score >= 0.33) bin[i] = 1;
+          }
+        }
+
+        // Find largest connected component via fast BFS with Int32Array queue
+        const visited = new Uint8Array(n);
+        const queue = new Int32Array(n);
+        let bestCount = 0;
+        let bestSeed = -1;
+
+        for (let i = 0; i < n; i++) {
+          if (bin[i] === 1 && visited[i] === 0) {
+            let head = 0, tail = 0;
+            queue[tail++] = i;
+            visited[i] = 1;
+
+            while (head < tail) {
+              const p = queue[head++];
+              const px = p % W;
+              const py = (p - px) / W;
+
+              if (px > 0) {
+                const np = p - 1;
+                if (bin[np] === 1 && visited[np] === 0) { visited[np] = 1; queue[tail++] = np; }
+              }
+              if (px + 1 < W) {
+                const np = p + 1;
+                if (bin[np] === 1 && visited[np] === 0) { visited[np] = 1; queue[tail++] = np; }
+              }
+              if (py > 0) {
+                const np = p - W;
+                if (bin[np] === 1 && visited[np] === 0) { visited[np] = 1; queue[tail++] = np; }
+              }
+              if (py + 1 < H) {
+                const np = p + W;
+                if (bin[np] === 1 && visited[np] === 0) { visited[np] = 1; queue[tail++] = np; }
+              }
+            }
+
+            if (tail > bestCount) {
+              bestCount = tail;
+              bestSeed = i;
+            }
+          }
+        }
+
+        const mask = new Uint8Array(n);
+        if (bestSeed !== -1) {
+          let head = 0, tail = 0;
+          queue[tail++] = bestSeed;
+          mask[bestSeed] = 1;
+          while (head < tail) {
+            const p = queue[head++];
+            const px = p % W;
+            const py = (p - px) / W;
+            if (px > 0 && bin[p - 1] === 1 && mask[p - 1] === 0) { mask[p - 1] = 1; queue[tail++] = p - 1; }
+            if (px + 1 < W && bin[p + 1] === 1 && mask[p + 1] === 0) { mask[p + 1] = 1; queue[tail++] = p + 1; }
+            if (py > 0 && bin[p - W] === 1 && mask[p - W] === 0) { mask[p - W] = 1; queue[tail++] = p - W; }
+            if (py + 1 < H && bin[p + W] === 1 && mask[p + W] === 0) { mask[p + W] = 1; queue[tail++] = p + W; }
+          }
+        }
+
+        state.rawGreenScore = greenScore;
+        state.greenMask = mask;
+        return bestCount;
+      }
+
+      // --- 3. Oriented Edge Rectangles, Total-Least-Squares Line Fitting, Intersections & Corner Radius ---
+      // Andrew's monotone chain 2D Convex Hull
+      function convexHull(points) {
+        if (points.length < 3) return points;
+        const pts = [...points].sort((a, b) => a.x === b.x ? a.y - b.y : a.x - b.x);
+        const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+        const lower = [];
+        for (const p of pts) {
+          while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();
+          lower.push(p);
+        }
+        const upper = [];
+        for (let i = pts.length - 1; i >= 0; i--) {
+          const p = pts[i];
+          while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop();
+          upper.push(p);
+        }
+        lower.pop();
+        upper.pop();
+        return lower.concat(upper);
+      }
+
+      // Minimum-area bounding rectangle angle from Convex Hull
+      function minAreaRectAxes(hull) {
+        if (hull.length < 3) return { angle: 0 };
+        let bestArea = Infinity;
+        let bestAngle = 0;
+        for (let i = 0; i < hull.length; i++) {
+          const p1 = hull[i];
+          const p2 = hull[(i + 1) % hull.length];
+          const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+          const ca = Math.cos(ang), sa = Math.sin(ang);
+          let minU = Infinity, maxU = -Infinity, minV = Infinity, maxV = -Infinity;
+          for (let j = 0; j < hull.length; j++) {
+            const u = hull[j].x * ca + hull[j].y * sa;
+            const v = -hull[j].x * sa + hull[j].y * ca;
+            if (u < minU) minU = u;
+            if (u > maxU) maxU = u;
+            if (v < minV) minV = v;
+            if (v > maxV) maxV = v;
+          }
+          const area = (maxU - minU) * (maxV - minV);
+          if (area < bestArea) {
+            bestArea = area;
+            bestAngle = ang;
+          }
+        }
+        return { angle: bestAngle };
+      }
+
+      function fitLineTLSNoTrim(pts) {
+        const n = pts.length;
+        let mx = 0, my = 0;
+        for (let i = 0; i < n; i++) { mx += pts[i].x; my += pts[i].y; }
+        mx /= n; my /= n;
+        let cxx = 0, cyy = 0, cxy = 0;
+        for (let i = 0; i < n; i++) {
+          const dx = pts[i].x - mx;
+          const dy = pts[i].y - my;
+          cxx += dx * dx; cyy += dy * dy; cxy += dx * dy;
+        }
+        const theta = 0.5 * Math.atan2(2 * cxy, cxx - cyy);
+        const A = -Math.sin(theta);
+        const B = Math.cos(theta);
+        const C = -(A * mx + B * my);
+        return { A, B, C };
+      }
+
+      // Robust RANSAC + Total Least Squares line fitting (ignores stray protrusions/notches)
+      function fitLineTLS(pts) {
+        if (!pts || pts.length < 2) return null;
+        if (pts.length < 6) return fitLineTLSNoTrim(pts);
+
+        const n = pts.length;
+        let bestInliers = [];
+        const step = Math.max(1, Math.floor(n / 20));
+        for (let i = 0; i < n; i += step) {
+          for (let j = i + Math.max(2, Math.floor(n / 6)); j < n; j += step) {
+            const p1 = pts[i], p2 = pts[j];
+            const dx = p2.x - p1.x, dy = p2.y - p1.y;
+            const len = Math.hypot(dx, dy);
+            if (len < 4) continue;
+            const A = -dy / len, B = dx / len, C = -(A * p1.x + B * p1.y);
+            const inliers = [];
+            for (let k = 0; k < n; k++) {
+              if (Math.abs(A * pts[k].x + B * pts[k].y + C) <= 1.25) inliers.push(pts[k]);
+            }
+            if (inliers.length > bestInliers.length) bestInliers = inliers;
+          }
+        }
+        return fitLineTLSNoTrim(bestInliers.length >= 4 ? bestInliers : pts);
+      }
+
+      function shiftLineOutward(line, cx, cy, offsetPx) {
+        const val = line.A * cx + line.B * cy + line.C;
+        let A = line.A, B = line.B, C = line.C;
+        if (val < 0) {
+          A = -A; B = -B; C = -C;
+        }
+        return { A, B, C: C + offsetPx };
+      }
+
+      function intersectLines(L1, L2) {
+        const det = L1.A * L2.B - L2.A * L1.B;
+        if (Math.abs(det) < 1e-6) return { x: 0, y: 0 };
+        const x = (L1.B * L2.C - L2.B * L1.C) / det;
+        const y = (L2.A * L1.C - L1.A * L2.C) / det;
+        return { x, y };
+      }
+
+      // Lightweight 3x3 morphological closing strictly for geometry/edge fitting
+      // (seals tiny dust/glare pinholes without altering the carved output pixels)
+      function morphCloseMask(mask, W, H) {
+        const dilated = new Uint8Array(W * H);
+        const closed = new Uint8Array(W * H);
+        for (let y = 0; y < H; y++) {
+          const row = y * W;
+          const y0 = y > 0 ? y - 1 : 0;
+          const y1 = y + 1 < H ? y + 1 : H - 1;
+          for (let x = 0; x < W; x++) {
+            if (mask[row + x] === 1) { dilated[row + x] = 1; continue; }
+            let hit = 0;
+            const x0 = x > 0 ? x - 1 : 0;
+            const x1 = x + 1 < W ? x + 1 : W - 1;
+            for (let ny = y0; ny <= y1 && !hit; ny++) {
+              const nrow = ny * W;
+              for (let nx = x0; nx <= x1; nx++) {
+                if (mask[nrow + nx] === 1) { hit = 1; break; }
+              }
+            }
+            dilated[row + x] = hit;
+          }
+        }
+        for (let y = 0; y < H; y++) {
+          const row = y * W;
+          const y0 = y > 0 ? y - 1 : 0;
+          const y1 = y + 1 < H ? y + 1 : H - 1;
+          for (let x = 0; x < W; x++) {
+            if (dilated[row + x] === 0) continue;
+            let all = 1;
+            const x0 = x > 0 ? x - 1 : 0;
+            const x1 = x + 1 < W ? x + 1 : W - 1;
+            for (let ny = y0; ny <= y1 && all; ny++) {
+              const nrow = ny * W;
+              for (let nx = x0; nx <= x1; nx++) {
+                if (dilated[nrow + nx] === 0) { all = 0; break; }
+              }
+            }
+            closed[row + x] = all;
+          }
+        }
+        return closed;
+      }
+
+      function analyzeGeometry() {
+        const { width: W, height: H, greenMask: rawMask } = state;
+        const greenMask = morphCloseMask(rawMask, W, H);
+        let sumX = 0, sumY = 0, count = 0;
+
+        for (let y = 0; y < H; y++) {
+          const row = y * W;
+          for (let x = 0; x < W; x++) {
+            if (greenMask[row + x] === 1) {
+              sumX += x;
+              sumY += y;
+              count++;
+            }
+          }
+        }
+
+        if (count < 50) {
+          state.analysis = null;
+          return;
+        }
+
+        const cx = sumX / count;
+        const cy = sumY / count;
+
+        // 1) Minimum-Area Bounding Box orientation via Convex Hull (immune to notches/glare!)
+        const boundaryPts = [];
+        for (let y = 0; y < H; y++) {
+          const row = y * W;
+          for (let x = 0; x < W; x++) {
+            const p = row + x;
+            if (greenMask[p] === 1) {
+              const isEdge =
+                x === 0 || x === W - 1 || y === 0 || y === H - 1 ||
+                greenMask[p - 1] === 0 || greenMask[p + 1] === 0 ||
+                greenMask[p - W] === 0 || greenMask[p + W] === 0;
+              if (isEdge) boundaryPts.push({ x, y });
+            }
+          }
+        }
+
+        const hull = convexHull(boundaryPts);
+        const { angle: rectAngle } = minAreaRectAxes(hull);
+        const axis1 = { x: Math.cos(rectAngle), y: Math.sin(rectAngle) };
+        const axis2 = { x: -Math.sin(rectAngle), y: Math.cos(rectAngle) };
+
+        // Pick whichever axis is closer to horizontal (1, 0) as Right (uAxis), and closer to vertical (0, 1) as Down (vAxis)
+        let uAxis, vAxis;
+        if (Math.abs(axis1.x) >= Math.abs(axis2.x)) {
+          uAxis = axis1.x >= 0 ? axis1 : { x: -axis1.x, y: -axis1.y };
+          vAxis = axis2.y >= 0 ? axis2 : { x: -axis2.x, y: -axis2.y };
+        } else {
+          uAxis = axis2.x >= 0 ? axis2 : { x: -axis2.x, y: -axis2.y };
+          vAxis = axis1.y >= 0 ? axis1 : { x: -axis1.x, y: -axis1.y };
+        }
+
+        // 2) Project boundary points into screen's rotated (u, v) frame
+        let minU = Infinity, maxU = -Infinity, minV = Infinity, maxV = -Infinity;
+        const uvPts = boundaryPts.map(pt => {
+          const dx = pt.x - cx;
+          const dy = pt.y - cy;
+          const u = dx * uAxis.x + dy * uAxis.y;
+          const v = dx * vAxis.x + dy * vAxis.y;
+          if (u < minU) minU = u;
+          if (u > maxU) maxU = u;
+          if (v < minV) minV = v;
+          if (v > maxV) maxV = v;
+          return { x: pt.x, y: pt.y, u, v };
+        });
+
+        const bw = maxU - minU;
+        const bh = maxV - minV;
+
+        // 3) 4 Edge-Sampling Rectangles in (u, v) space (middle 50% of each edge, away from rounded corners)
+        const uBandStart = minU + bw * 0.25;
+        const uBandEnd = maxU - bw * 0.25;
+        const vBandStart = minV + bh * 0.25;
+        const vBandEnd = maxV - bh * 0.25;
+
+        const uBins = Math.max(24, Math.min(240, Math.round((uBandEnd - uBandStart) / 2)));
+        const vBins = Math.max(24, Math.min(240, Math.round((vBandEnd - vBandStart) / 2)));
+
+        const topBest = new Array(uBins).fill(null);
+        const botBest = new Array(uBins).fill(null);
+        const leftBest = new Array(vBins).fill(null);
+        const rightBest = new Array(vBins).fill(null);
+
+        for (let i = 0; i < uvPts.length; i++) {
+          const p = uvPts[i];
+          if (p.u >= uBandStart && p.u <= uBandEnd) {
+            const bi = clamp(Math.floor(((p.u - uBandStart) / (uBandEnd - uBandStart || 1)) * uBins), 0, uBins - 1);
+            if (!topBest[bi] || p.v < topBest[bi].v) topBest[bi] = p;
+            if (!botBest[bi] || p.v > botBest[bi].v) botBest[bi] = p;
+          }
+          if (p.v >= vBandStart && p.v <= vBandEnd) {
+            const bi = clamp(Math.floor(((p.v - vBandStart) / (vBandEnd - vBandStart || 1)) * vBins), 0, vBins - 1);
+            if (!leftBest[bi] || p.u < leftBest[bi].u) leftBest[bi] = p;
+            if (!rightBest[bi] || p.u > rightBest[bi].u) rightBest[bi] = p;
+          }
+        }
+
+        // Sub-pixel 50%-greenness refinement along the outward normal at each sampled boundary point
+        // Eliminates 1-2px outside/inside drift from binary thresholding or anti-aliased bezels!
+        function refineSubpixelEdge(pt, nx, ny) {
+          if (!pt) return null;
+          let bestX = pt.x, bestY = pt.y;
+          // Sample along inward/outward normal [-3..+3] to find exact 0.50 greenScore crossing
+          let prevS = -1, prevD = 0;
+          for (let d = -3; d <= 3; d += 1) {
+            const sx = clamp(Math.round(pt.x + nx * d), 0, W - 1);
+            const sy = clamp(Math.round(pt.y + ny * d), 0, H - 1);
+            const sc = state.rawGreenScore[sy * W + sx];
+            if (prevS >= 0 && ((prevS < 0.5 && sc >= 0.5) || (prevS >= 0.5 && sc < 0.5))) {
+              const t = (0.5 - prevS) / (sc - prevS || 1e-6);
+              const subD = prevD + t;
+              bestX = pt.x + nx * subD;
+              bestY = pt.y + ny * subD;
+              break;
+            }
+            prevS = sc;
+            prevD = d;
+          }
+          return { x: bestX, y: bestY };
+        }
+
+        const topPts = topBest.map(p => refineSubpixelEdge(p, vAxis.x, vAxis.y)).filter(Boolean);
+        const botPts = botBest.map(p => refineSubpixelEdge(p, -vAxis.x, -vAxis.y)).filter(Boolean);
+        const leftPts = leftBest.map(p => refineSubpixelEdge(p, uAxis.x, uAxis.y)).filter(Boolean);
+        const rightPts = rightBest.map(p => refineSubpixelEdge(p, -uAxis.x, -uAxis.y)).filter(Boolean);
+
+        const offset = Number(els.edgeOffset.value);
+        const rawTop = fitLineTLS(topPts) || { A: vAxis.x, B: vAxis.y, C: -(vAxis.x * cx + vAxis.y * cy + minV) };
+        const rawBot = fitLineTLS(botPts) || { A: vAxis.x, B: vAxis.y, C: -(vAxis.x * cx + vAxis.y * cy + maxV) };
+        const rawLeft = fitLineTLS(leftPts) || { A: uAxis.x, B: uAxis.y, C: -(uAxis.x * cx + uAxis.y * cy + minU) };
+        const rawRight = fitLineTLS(rightPts) || { A: uAxis.x, B: uAxis.y, C: -(uAxis.x * cx + uAxis.y * cy + maxU) };
+
+        const topLine = shiftLineOutward(rawTop, cx, cy, offset);
+        const botLine = shiftLineOutward(rawBot, cx, cy, offset);
+        const leftLine = shiftLineOutward(rawLeft, cx, cy, offset);
+        const rightLine = shiftLineOutward(rawRight, cx, cy, offset);
+
+        const LT = intersectLines(topLine, leftLine);
+        const RT = intersectLines(topLine, rightLine);
+        const RB = intersectLines(botLine, rightLine);
+        const LB = intersectLines(botLine, leftLine);
+
+        function uvToXY(u, v) {
+          return {
+            x: cx + u * uAxis.x + v * vAxis.x,
+            y: cy + u * uAxis.y + v * vAxis.y,
+          };
+        }
+
+        function makeBandPoly(u0, u1, v0, v1) {
+          return [uvToXY(u0, v0), uvToXY(u1, v0), uvToXY(u1, v1), uvToXY(u0, v1)];
+        }
+
+        // Measure corner radius by fitting the circular arc directly to the green corner boundary pixels
+        function measureCornerR(corner, lineA, lineB) {
+          let bx = lineA.A + lineB.A;
+          let by = lineA.B + lineB.B;
+          const blen = Math.hypot(bx, by) || 1;
+          bx /= blen;
+          by /= blen;
+
+          const maxR = Math.round(Math.min(bw, bh) * 0.35);
+          // Collect green boundary points that lie in this corner's quadrant
+          const cornerPts = [];
+          for (let i = 0; i < boundaryPts.length; i++) {
+            const p = boundaryPts[i];
+            const dA = lineA.A * p.x + lineA.B * p.y + lineA.C;
+            const dB = lineB.A * p.x + lineB.B * p.y + lineB.C;
+            if (dA >= -2 && dA <= maxR && dB >= -2 && dB <= maxR && (dA + dB) < maxR * 1.6) {
+              // Exclude points that are purely on the straight edge far from the curve
+              if (dA > 1.5 && dB > 1.5) {
+                cornerPts.push({ dA, dB });
+              }
+            }
+          }
+
+          let bestR = 0;
+          if (cornerPts.length >= 4) {
+            let bestErr = Infinity;
+            for (let candR = 2; candR <= maxR; candR++) {
+              let errSum = 0;
+              let used = 0;
+              for (let i = 0; i < cornerPts.length; i++) {
+                const { dA, dB } = cornerPts[i];
+                if (dA < candR && dB < candR) {
+                  const sdf = candR - Math.hypot(candR - dA, candR - dB);
+                  errSum += sdf * sdf;
+                  used++;
+                }
+              }
+              if (used >= 3) {
+                const mse = errSum / used;
+                if (mse < bestErr) {
+                  bestErr = mse;
+                  bestR = candR;
+                }
+              }
+            }
+          }
+
+          // Fallback bisector hit if cornerPts was sparse
+          let hitPt = { x: corner.x, y: corner.y };
+          const maxProbe = Math.min(bw, bh) * 0.35;
+          for (let d = 0; d < maxProbe; d += 0.5) {
+            const px = Math.round(corner.x + bx * d);
+            const py = Math.round(corner.y + by * d);
+            if (px >= 0 && px < W && py >= 0 && py < H && greenMask[py * W + px] === 1) {
+              hitPt = { x: corner.x + bx * d, y: corner.y + by * d };
+              if (bestR === 0) {
+                const cosAlpha = clamp(lineA.A * bx + lineA.B * by, 0.15, 0.99);
+                const denom = (1 / cosAlpha) - 1;
+                bestR = denom > 0.05 ? clamp(Math.round(d / denom), 0, maxR) : 0;
+              }
+              break;
+            }
+          }
+
+          return { r: bestR, hitPt };
+        }
+
+        const mLT = measureCornerR(LT, topLine, leftLine);
+        const mRT = measureCornerR(RT, topLine, rightLine);
+        const mRB = measureCornerR(RB, botLine, rightLine);
+        const mLB = measureCornerR(LB, botLine, leftLine);
+        const rList = [mLT.r, mRT.r, mRB.r, mLB.r].sort((a, b) => a - b);
+        const autoRadius = Math.round((rList[1] + rList[2]) / 2);
+
+        state.analysis = {
+          bbox: { cx, cy, bw, bh, minV, uAxis, vAxis },
+          bands: {
+            top: makeBandPoly(uBandStart, uBandEnd, minV - 10, minV + 10),
+            bottom: makeBandPoly(uBandStart, uBandEnd, maxV - 10, maxV + 10),
+            left: makeBandPoly(minU - 10, minU + 10, vBandStart, vBandEnd),
+            right: makeBandPoly(maxU - 10, maxU + 10, vBandStart, vBandEnd),
+          },
+          lines: { topLine, botLine, leftLine, rightLine },
+          corners: {
+            LT: { x: clamp(Math.round(LT.x), 0, W), y: clamp(Math.round(LT.y), 0, H), rawX: LT.x, rawY: LT.y },
+            RT: { x: clamp(Math.round(RT.x), 0, W), y: clamp(Math.round(RT.y), 0, H), rawX: RT.x, rawY: RT.y },
+            RB: { x: clamp(Math.round(RB.x), 0, W), y: clamp(Math.round(RB.y), 0, H), rawX: RB.x, rawY: RB.y },
+            LB: { x: clamp(Math.round(LB.x), 0, W), y: clamp(Math.round(LB.y), 0, H), rawX: LB.x, rawY: LB.y },
+          },
+          cornerHits: [
+            { corner: LT, hit: mLT.hitPt },
+            { corner: RT, hit: mRT.hitPt },
+            { corner: RB, hit: mRB.hitPt },
+            { corner: LB, hit: mLB.hitPt },
+          ],
+          autoRadii: { LT: mLT.r, RT: mRT.r, RB: mRB.r, LB: mLB.r },
+          autoRadius,
+          islandPixels: 0,
+        };
+
+        if (state.manualRadii === null) {
+          els.rLT.value = mLT.r; els.rLTVal.textContent = `${mLT.r} px`;
+          els.rRT.value = mRT.r; els.rRTVal.textContent = `${mRT.r} px`;
+          els.rLB.value = mLB.r; els.rLBVal.textContent = `${mLB.r} px`;
+          els.rRB.value = mRB.r; els.rRBVal.textContent = `${mRB.r} px`;
+        }
+        els.measuredRBadge.textContent = `${mLT.r}/${mRT.r}/${mLB.r}/${mRB.r} px`;
+      }
+
+      // --- 4. Smooth Rounded-Quad SDF + Selective Green-Only Cutout + Glare Extraction ---
+      function synthesizeLayers() {
+        const { width: W, height: H, srcImageData, rawGreenScore, analysis } = state;
+        const fctx = frameCanvas.getContext('2d');
+        const gctx = glareCanvas.getContext('2d');
+        const fgctx = fgCanvas.getContext('2d');
+        const hctx = fgHighlightCanvas.getContext('2d');
+        const sctx = shadowCanvas.getContext('2d');
+        const pctx = previewCanvas.getContext('2d');
+
+        sctx.clearRect(0, 0, W, H);
+
+        if (!analysis) {
+          fctx.putImageData(srcImageData, 0, 0);
+          gctx.clearRect(0, 0, W, H);
+          fgctx.clearRect(0, 0, W, H);
+          hctx.clearRect(0, 0, W, H);
+          pctx.putImageData(srcImageData, 0, 0);
+          return;
+        }
+
+        const radii = state.manualRadii || analysis.autoRadii;
+        const { LT: rLT, RT: rRT, RB: rRB, LB: rLB } = radii;
+        const feather = Number(els.featherSlider.value);
+        const despill = Number(els.despillSlider.value) / 100;
+        const preserveNonGreen = els.preserveNonGreen.checked;
+        const fgContrast = Number(els.fgContrast.value) / 100; // 0.5..4.0
+        const fgThresh = Number(els.fgThresh.value) / 100;     // 0.05..0.90
+        const fgFeatherHalf = clamp(Number(els.fgFeather.value) / 100, 0.02, 0.48);
+
+        const enableGlare = els.enableGlare.checked;
+        const contrast = Number(els.contrastSlider.value) / 100; // 0.5..4.5
+        const glareThresh = Number(els.glareThresh.value);
+        const glareStrength = Number(els.glareStrength.value) / 100;
+
+        const { topLine, botLine, leftLine, rightLine } = analysis.lines;
+        const src = srcImageData.data;
+        const frameOut = fctx.createImageData(W, H);
+        const glareOut = gctx.createImageData(W, H);
+        const hlOut = hctx.createImageData(W, H);
+        const fd = frameOut.data;
+        const gd = glareOut.data;
+        const hd = hlOut.data;
+
+        const n = W * H;
+        const sdfArr = new Float32Array(n);
+        const fgWeightArr = new Float32Array(n);
+        const fgBin = new Uint8Array(n);
+
+        // Pass 1: Compute SDF and raw interior non-green island weights
+        for (let y = 0; y < H; y++) {
+          for (let x = 0; x < W; x++) {
+            const p = y * W + x;
+            const idx = p * 4;
+            const a = src[idx + 3];
+
+            const dT = topLine.A * x + topLine.B * y + topLine.C;
+            const dB = botLine.A * x + botLine.B * y + botLine.C;
+            const dL = leftLine.A * x + leftLine.B * y + leftLine.C;
+            const dR = rightLine.A * x + rightLine.B * y + rightLine.C;
+
+            let sdf = Math.min(dT, dB, dL, dR);
+            if (rLT > 0.5 && dT < rLT && dL < rLT) sdf = Math.min(sdf, rLT - Math.hypot(rLT - dT, rLT - dL));
+            if (rRT > 0.5 && dT < rRT && dR < rRT) sdf = Math.min(sdf, rRT - Math.hypot(rRT - dT, rRT - dR));
+            if (rRB > 0.5 && dB < rRB && dR < rRB) sdf = Math.min(sdf, rRB - Math.hypot(rRB - dB, rRB - dR));
+            if (rLB > 0.5 && dB < rLB && dL < rLB) sdf = Math.min(sdf, rLB - Math.hypot(rLB - dB, rLB - dL));
+            sdfArr[p] = sdf;
+
+            if (preserveNonGreen && sdf > 4.0 && a > 80) {
+              const gScore = rawGreenScore[p];
+              const boostedGreen = clamp((gScore - fgThresh) * fgContrast + 0.5, 0, 1);
+              const rawIslandCut = smoothstep(0.5 - fgFeatherHalf, 0.5 + fgFeatherHalf, boostedGreen);
+              const interiorWeight = smoothstep(4.0, 7.0, sdf);
+              const w = (1 - rawIslandCut) * interiorWeight;
+              fgWeightArr[p] = w;
+              if (w > 0.5) fgBin[p] = 1;
+            }
+          }
+        }
+
+        // Pass 1.5: Detect top-area camera / Dynamic Island and apply 'circle' or 'pill' SDF (leaves hands/fingers elsewhere intact)
+        let topCamDetected = false;
+        if (preserveNonGreen) {
+          const { cx: scrCx, cy: scrCy, bh: scrBh, minV: scrMinV, uAxis, vAxis } = analysis.bbox;
+          const vis = new Uint8Array(n);
+          const q = new Int32Array(n);
+          const camBlur = Math.max(0.8, fgFeatherHalf * 5.0);
+
+          for (let i = 0; i < n; i++) {
+            if (fgBin[i] === 1 && vis[i] === 0) {
+              let head = 0, tail = 0;
+              q[tail++] = i;
+              vis[i] = 1;
+              let sumX = 0, sumY = 0, minX = W, maxX = -1, minY = H, maxY = -1;
+              let minU = Infinity, maxU = -Infinity, minV = Infinity, maxV = -Infinity;
+
+              while (head < tail) {
+                const cur = q[head++];
+                const px = cur % W, py = (cur - px) / W;
+                sumX += px; sumY += py;
+                if (px < minX) minX = px; if (px > maxX) maxX = px;
+                if (py < minY) minY = py; if (py > maxY) maxY = py;
+
+                const u = (px - scrCx) * uAxis.x + (py - scrCy) * uAxis.y;
+                const v = (px - scrCx) * vAxis.x + (py - scrCy) * vAxis.y;
+                if (u < minU) minU = u; if (u > maxU) maxU = u;
+                if (v < minV) minV = v; if (v > maxV) maxV = v;
+
+                if (px > 0 && fgBin[cur - 1] === 1 && vis[cur - 1] === 0) { vis[cur - 1] = 1; q[tail++] = cur - 1; }
+                if (px + 1 < W && fgBin[cur + 1] === 1 && vis[cur + 1] === 0) { vis[cur + 1] = 1; q[tail++] = cur + 1; }
+                if (py > 0 && fgBin[cur - W] === 1 && vis[cur - W] === 0) { vis[cur - W] = 1; q[tail++] = cur - W; }
+                if (py + 1 < H && fgBin[cur + W] === 1 && vis[cur + W] === 0) { vis[cur + W] = 1; q[tail++] = cur + W; }
+              }
+
+              const cCx = sumX / tail, cCy = sumY / tail;
+              const centerV = (cCx - scrCx) * vAxis.x + (cCy - scrCy) * vAxis.y;
+              const isTopZone = (centerV - scrMinV) < scrBh * 0.25;
+              const isCompactIsland = tail >= 16 && tail < n * 0.08;
+
+              if (isTopZone && isCompactIsland) {
+                topCamDetected = true;
+                const camScale = Number(els.camScale.value) / 100;
+                if (state.camShape === 'circle') {
+                  const iw = maxU - minU + 1, ih = maxV - minV + 1;
+                  const rEst = Math.max(Math.sqrt(tail / Math.PI), (iw + ih) * 0.25) * camScale;
+                  const x0 = clamp(Math.floor(minX - rEst - 6), 0, W - 1);
+                  const x1 = clamp(Math.ceil(maxX + rEst + 6), 0, W - 1);
+                  const y0 = clamp(Math.floor(minY - rEst - 6), 0, H - 1);
+                  const y1 = clamp(Math.ceil(maxY + rEst + 6), 0, H - 1);
+                  for (let y = y0; y <= y1; y++) {
+                    for (let x = x0; x <= x1; x++) {
+                      const dist = Math.hypot(x - cCx, y - cCy);
+                      if (dist <= rEst + camBlur + 2) {
+                        fgWeightArr[y * W + x] = smoothstep(rEst + camBlur, rEst - camBlur, dist);
+                      }
+                    }
+                  }
+                } else if (state.camShape === 'pill') {
+                  const iw = (maxU - minU + 1) * camScale, ih = (maxV - minV + 1) * camScale;
+                  const uC = (minU + maxU) * 0.5, vC = (minV + maxV) * 0.5;
+                  const rPill = ih * 0.5;
+                  const halfSpan = Math.max(0, (iw - ih) * 0.5);
+                  const pad = Math.ceil(rPill + camBlur + 6);
+                  const x0 = clamp(Math.floor(minX - pad), 0, W - 1);
+                  const x1 = clamp(Math.ceil(maxX + pad), 0, W - 1);
+                  const y0 = clamp(Math.floor(minY - pad), 0, H - 1);
+                  const y1 = clamp(Math.ceil(maxY + pad), 0, H - 1);
+                  for (let y = y0; y <= y1; y++) {
+                    for (let x = x0; x <= x1; x++) {
+                      const du = ((x - scrCx) * uAxis.x + (y - scrCy) * uAxis.y) - uC;
+                      const dv = ((x - scrCx) * vAxis.x + (y - scrCy) * vAxis.y) - vC;
+                      const clampedU = clamp(du, -halfSpan, halfSpan);
+                      const dist = Math.hypot(du - clampedU, dv);
+                      if (dist <= rPill + camBlur + 2) {
+                        fgWeightArr[y * W + x] = smoothstep(rPill + camBlur, rPill - camBlur, dist);
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+        els.camDetectBadge.textContent = topCamDetected ? 'Üst Kamera/Ada Bulundu' : 'Üst Kamera Yok';
+        els.camDetectBadge.className = topCamDetected
+          ? 'text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+          : 'text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700';
+
+        // Pass 2: Synthesize frame.png, fgCanvas (Ön Plan), highlight overlay, and glare.png
+        state.lastSdfArr = sdfArr;
+        const moveFgToGlare = els.moveFgToGlare.checked;
+        const fgOut = fgctx.createImageData(W, H);
+        const fgd = fgOut.data;
+        const editArr = state.manualFrameEdit;
+        let islandCount = 0;
+
+        for (let y = 0; y < H; y++) {
+          for (let x = 0; x < W; x++) {
+            const p = y * W + x;
+            const idx = p * 4;
+            const r = src[idx];
+            const g = src[idx + 1];
+            const b = src[idx + 2];
+            const a = src[idx + 3];
+
+            const sdf = sdfArr[p];
+            const geomAlpha = smoothstep(-feather, feather, sdf);
+
+            let fgKeptWeight = fgWeightArr[p];
+
+            // Manual brush strictly affects ONLY pixels inside the carved screen area (sdf > 0)
+            if (editArr && sdf > 0) {
+              const ed = editArr[p];
+              if (ed === 1) {
+                fgKeptWeight = 1;
+              } else if (ed === -1) {
+                fgKeptWeight = 0;
+              }
+            }
+
+            let outR = r, outG = g, outB = b;
+            if (despill > 0 && ((sdf > -3.0 && sdf < 3.0) || (fgKeptWeight > 0.01 && fgKeptWeight < 0.99))) {
+              const maxRB = r > b ? r : b;
+              if (outG > maxRB) outG = Math.round(outG - (outG - maxRB) * despill);
+            }
+
+            // Populate separate Ön Plan (fgCanvas)
+            const fgAlpha = Math.round(a * geomAlpha * fgKeptWeight);
+            if (fgAlpha > 2) {
+              fgd[idx] = outR;
+              fgd[idx + 1] = outG;
+              fgd[idx + 2] = outB;
+              fgd[idx + 3] = fgAlpha;
+            }
+
+            if (fgKeptWeight > 0.25 && a > 80) {
+              if (fgKeptWeight > 0.6) islandCount++;
+              hd[idx] = 232;
+              hd[idx + 1] = 121;
+              hd[idx + 2] = 249;
+              hd[idx + 3] = Math.round(145 * fgKeptWeight);
+            }
+
+            // If moveFgToGlare is ON, frame.png stays 100% clean cutout and foreground goes into glare.png!
+            const cutAmount = moveFgToGlare ? geomAlpha : geomAlpha * (1 - fgKeptWeight);
+            const newAlpha = Math.round(a * (1 - cutAmount));
+
+            fd[idx] = outR;
+            fd[idx + 1] = outG;
+            fd[idx + 2] = outB;
+            fd[idx + 3] = newAlpha;
+
+            // 2) glare.png: Reflection extraction across the entire screen glass
+            if (enableGlare && geomAlpha > 0.05) {
+              const minChannel = Math.min(r, g, b);
+              const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+              const signal = Math.max(minChannel, lum * 0.55);
+              const boosted = ((signal - 64) * contrast + 64) - glareThresh;
+              const glareAlpha = clamp(Math.round(boosted * glareStrength * geomAlpha), 0, 235);
+
+              if (glareAlpha > 2) {
+                gd[idx] = 255;
+                gd[idx + 1] = 255;
+                gd[idx + 2] = 255;
+                gd[idx + 3] = glareAlpha;
+              }
+            }
+          }
+        }
+
+        analysis.islandPixels = islandCount;
+        els.islandBadge.textContent = `${islandCount.toLocaleString('tr-TR')} px`;
+
+        fctx.putImageData(frameOut, 0, 0);
+        fgctx.putImageData(fgOut, 0, 0);
+        hctx.putImageData(hlOut, 0, 0);
+        gctx.putImageData(glareOut, 0, 0);
+        if (moveFgToGlare) {
+          gctx.drawImage(fgCanvas, 0, 0);
+        }
+
+        // Compose preview.png (sample wallpaper + frame + shadow + glare)
+        pctx.clearRect(0, 0, W, H);
+        const { LT, RT, RB, LB } = analysis.corners;
+        pctx.save();
+        pctx.beginPath();
+        pctx.moveTo((LT.rawX + RT.rawX) * 0.5, (LT.rawY + RT.rawY) * 0.5);
+        pctx.arcTo(RT.rawX, RT.rawY, RB.rawX, RB.rawY, rRT);
+        pctx.arcTo(RB.rawX, RB.rawY, LB.rawX, LB.rawY, rRB);
+        pctx.arcTo(LB.rawX, LB.rawY, LT.rawX, LT.rawY, rLB);
+        pctx.arcTo(LT.rawX, LT.rawY, RT.rawX, RT.rawY, rLT);
+        pctx.closePath();
+        pctx.clip();
+
+        const wpGrad = pctx.createLinearGradient(LT.x, LT.y, RB.x, RB.y);
+        wpGrad.addColorStop(0, '#0f172a');
+        wpGrad.addColorStop(0.45, '#1d4ed8');
+        wpGrad.addColorStop(0.8, '#7c3aed');
+        wpGrad.addColorStop(1, '#db2777');
+        pctx.fillStyle = wpGrad;
+        pctx.fillRect(0, 0, W, H);
+
+        // Subtle wallpaper circles
+        pctx.fillStyle = 'rgba(255,255,255,0.12)';
+        pctx.beginPath();
+        pctx.arc((LT.x + RB.x) * 0.5, (LT.y + RB.y) * 0.42, Math.min(W, H) * 0.18, 0, Math.PI * 2);
+        pctx.fill();
+        pctx.restore();
+
+        pctx.drawImage(shadowCanvas, 0, 0);
+        pctx.drawImage(frameCanvas, 0, 0);
+        pctx.drawImage(glareCanvas, 0, 0);
+
+      }
+
+      // --- 5. Visual Display & Algorithm Overlay ---
+      function renderDisplay() {
+        const { width: W, height: H, currentView, analysis } = state;
+        if (!W || !H) return;
+
+        dctx.clearRect(0, 0, W, H);
+
+        if (currentView === 'frame') {
+          dctx.drawImage(frameCanvas, 0, 0);
+          if (!els.moveFgToGlare.checked && els.highlightFg.checked && els.preserveNonGreen.checked) {
+            dctx.drawImage(fgHighlightCanvas, 0, 0);
+          }
+          return;
+        }
+        if (currentView === 'fg') {
+          dctx.drawImage(frameCanvas, 0, 0);
+          dctx.drawImage(fgCanvas, 0, 0);
+          if (els.highlightFg.checked && els.preserveNonGreen.checked) {
+            dctx.drawImage(fgHighlightCanvas, 0, 0);
+          }
+          return;
+        }
+        if (currentView === 'glare') {
+          dctx.drawImage(glareCanvas, 0, 0);
+          return;
+        }
+        if (currentView === 'preview') {
+          dctx.drawImage(previewCanvas, 0, 0);
+          return;
+        }
+
+        // 'algo' view: Source image + edge rectangles + extended lines + intersection dots + corner radius arcs
+        dctx.drawImage(srcCanvas, 0, 0);
+        if (els.highlightFg.checked && els.preserveNonGreen.checked) {
+          dctx.drawImage(fgHighlightCanvas, 0, 0);
+        }
+        if (!analysis) return;
+
+        const { bands, lines, corners } = analysis;
+        const { LT: rLT, RT: rRT, RB: rRB, LB: rLB } = state.manualRadii || analysis.autoRadii;
+
+        // 1) Edge sampling rectangles (oriented to screen angle)
+        dctx.save();
+        dctx.fillStyle = 'rgba(56, 189, 248, 0.20)';
+        dctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+        dctx.lineWidth = Math.max(1.5, W / 450);
+        Object.values(bands).forEach(poly => {
+          dctx.beginPath();
+          dctx.moveTo(poly[0].x, poly[0].y);
+          for (let i = 1; i < poly.length; i++) dctx.lineTo(poly[i].x, poly[i].y);
+          dctx.closePath();
+          dctx.fill();
+          dctx.stroke();
+        });
+        dctx.restore();
+
+        // 2) Extended edge lines across the whole image
+        function drawExtendedLine(line, color) {
+          dctx.save();
+          dctx.strokeStyle = color;
+          dctx.lineWidth = Math.max(2, W / 360);
+          dctx.setLineDash([8, 5]);
+          dctx.beginPath();
+          if (Math.abs(line.B) > Math.abs(line.A)) {
+            const y0 = (-line.C - line.A * 0) / line.B;
+            const y1 = (-line.C - line.A * W) / line.B;
+            dctx.moveTo(0, y0);
+            dctx.lineTo(W, y1);
+          } else {
+            const x0 = (-line.C - line.B * 0) / line.A;
+            const x1 = (-line.C - line.B * H) / line.A;
+            dctx.moveTo(x0, 0);
+            dctx.lineTo(x1, H);
+          }
+          dctx.stroke();
+          dctx.restore();
+        }
+
+        drawExtendedLine(lines.topLine, '#fbbf24');
+        drawExtendedLine(lines.botLine, '#fbbf24');
+        drawExtendedLine(lines.leftLine, '#fbbf24');
+        drawExtendedLine(lines.rightLine, '#fbbf24');
+
+        // 3) Rounded cut path preview using arcTo along the 4 intersected edge lines
+        const { LT, RT, RB, LB } = corners;
+        dctx.save();
+        dctx.strokeStyle = '#34d399';
+        dctx.lineWidth = Math.max(2.5, W / 300);
+        dctx.beginPath();
+        dctx.moveTo((LT.rawX + RT.rawX) * 0.5, (LT.rawY + RT.rawY) * 0.5);
+        dctx.arcTo(RT.rawX, RT.rawY, RB.rawX, RB.rawY, rRT);
+        dctx.arcTo(RB.rawX, RB.rawY, LB.rawX, LB.rawY, rRB);
+        dctx.arcTo(LB.rawX, LB.rawY, LT.rawX, LT.rawY, rLB);
+        dctx.arcTo(LT.rawX, LT.rawY, RT.rawX, RT.rawY, rLT);
+        dctx.closePath();
+        dctx.stroke();
+
+        // Corner-to-green bisector probe lines (shows where R is measured from)
+        if (analysis.cornerHits) {
+          dctx.strokeStyle = '#f43f5e';
+          dctx.lineWidth = Math.max(2, W / 420);
+          analysis.cornerHits.forEach(({ corner, hit }) => {
+            dctx.beginPath();
+            dctx.moveTo(corner.rawX, corner.rawY);
+            dctx.lineTo(hit.x, hit.y);
+            dctx.stroke();
+          });
+        }
+        dctx.restore();
+
+        // 4) 4 Intersection Dots & Coordinate Labels
+        const dotR = Math.max(6, W / 110);
+        const fontSize = Math.max(12, Math.round(W / 52));
+        const cornerList = [
+          { key: 'LT', pt: LT, ox: -8, oy: -12 },
+          { key: 'RT', pt: RT, ox: 8, oy: -12 },
+          { key: 'RB', pt: RB, ox: 8, oy: 22 },
+          { key: 'LB', pt: LB, ox: -8, oy: 22 },
+        ];
+
+        cornerList.forEach(({ key, pt, ox, oy }) => {
+          dctx.save();
+          dctx.beginPath();
+          dctx.arc(pt.x, pt.y, dotR, 0, Math.PI * 2);
+          dctx.fillStyle = '#f43f5e';
+          dctx.fill();
+          dctx.lineWidth = 2.5;
+          dctx.strokeStyle = '#ffffff';
+          dctx.stroke();
+
+          const label = `${key} (${pt.x}, ${pt.y})`;
+          dctx.font = `600 ${fontSize}px "JetBrains Mono", monospace`;
+          const tw = dctx.measureText(label).width;
+          const lx = clamp(pt.x + ox - (ox < 0 ? tw : 0), 6, W - tw - 14);
+          const ly = clamp(pt.y + oy, fontSize + 6, H - 8);
+
+          dctx.fillStyle = 'rgba(9, 13, 22, 0.88)';
+          dctx.fillRect(lx - 5, ly - fontSize, tw + 10, fontSize + 6);
+          dctx.fillStyle = '#fda4af';
+          dctx.fillText(label, lx, ly - 1);
+          dctx.restore();
+        });
+      }
+
+      // --- 6. HTZ JSON & UI Sync ---
+      function buildTemplateJson() {
+        const { width: W, height: H, analysis } = state;
+        const c = analysis ? analysis.corners : {
+          LT: { x: 0, y: 0 }, RT: { x: W, y: 0 }, LB: { x: 0, y: H }, RB: { x: W, y: H }
+        };
+        return {
+          name: (els.tplName.value || 'Cihaz_Adi_01').trim(),
+          author: (els.tplAuthor.value || 'HTZ_Studio').trim(),
+          left_top_x: c.LT.x,
+          left_top_y: c.LT.y,
+          right_top_x: c.RT.x,
+          right_top_y: c.RT.y,
+          left_bottom_x: c.LB.x,
+          left_bottom_y: c.LB.y,
+          right_bottom_x: c.RB.x,
+          right_bottom_y: c.RB.y,
+          template_width: W,
+          template_height: H,
+        };
+      }
+
+      function updateMetadataUI() {
+        const obj = buildTemplateJson();
+        els.coordLT.textContent = `${obj.left_top_x}, ${obj.left_top_y}`;
+        els.coordRT.textContent = `${obj.right_top_x}, ${obj.right_top_y}`;
+        els.coordLB.textContent = `${obj.left_bottom_x}, ${obj.left_bottom_y}`;
+        els.coordRB.textContent = `${obj.right_bottom_x}, ${obj.right_bottom_y}`;
+        els.jsonPreview.textContent = JSON.stringify(obj, null, 2);
+
+        if (state.analysis) {
+          els.algoStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>Yeşil ekran algılandı: 4 kenar çizgisi kesiştirildi ve köşe radyusu ölçüldü.</span>`;
+          els.downloadHtzBtn.disabled = false;
+        } else {
+          els.algoStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>Yeşil ekran bölgesi bulunamadı. Yeşil toleransını artırmayı deneyin.</span>`;
+          els.downloadHtzBtn.disabled = true;
+        }
+      }
+
+      function runFullAlgorithm() {
+        if (!state.srcImageData) return;
+        computeGreenness();
+        analyzeGeometry();
+        synthesizeLayers();
+        renderDisplay();
+        updateMetadataUI();
+      }
+
+      function runLayerRefreshOnly() {
+        if (!state.srcImageData) return;
+        synthesizeLayers();
+        renderDisplay();
+        updateMetadataUI();
+      }
+
+      // --- 7. Zero-Dependency Pure JS ZIP (.htz) Builder ---
+      const crcTable = (() => {
+        const table = new Uint32Array(256);
+        for (let n = 0; n < 256; n++) {
+          let c = n;
+          for (let k = 0; k < 8; k++) {
+            c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+          }
+          table[n] = c >>> 0;
+        }
+        return table;
+      })();
+
+      function crc32(bytes) {
+        let crc = 0xffffffff;
+        for (let i = 0; i < bytes.length; i++) {
+          crc = crcTable[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+        }
+        return (crc ^ 0xffffffff) >>> 0;
+      }
+
+      function buildZipBlob(files) {
+        // files: Array<{ name: string, data: Uint8Array }>
+        const encoder = new TextEncoder();
+        const localParts = [];
+        const centralParts = [];
+        let offset = 0;
+
+        for (const f of files) {
+          const nameBytes = encoder.encode(f.name);
+          const crc = crc32(f.data);
+          const size = f.data.length;
+
+          // Local file header (30 bytes + filename)
+          const lh = new ArrayBuffer(30 + nameBytes.length);
+          const lv = new DataView(lh);
+          lv.setUint32(0, 0x04034b50, true);
+          lv.setUint16(4, 20, true);
+          lv.setUint16(6, 0x0800, true); // UTF-8
+          lv.setUint16(8, 0, true);      // STORE
+          lv.setUint16(10, 0, true);
+          lv.setUint16(12, 0, true);
+          lv.setUint32(14, crc, true);
+          lv.setUint32(18, size, true);
+          lv.setUint32(22, size, true);
+          lv.setUint16(26, nameBytes.length, true);
+          lv.setUint16(28, 0, true);
+          new Uint8Array(lh, 30).set(nameBytes);
+
+          localParts.push(new Uint8Array(lh), f.data);
+
+          // Central directory header (46 bytes + filename)
+          const ch = new ArrayBuffer(46 + nameBytes.length);
+          const cv = new DataView(ch);
+          cv.setUint32(0, 0x02014b50, true);
+          cv.setUint16(4, 20, true);
+          cv.setUint16(6, 20, true);
+          cv.setUint16(8, 0x0800, true);
+          cv.setUint16(10, 0, true);
+          cv.setUint16(12, 0, true);
+          cv.setUint16(14, 0, true);
+          cv.setUint32(16, crc, true);
+          cv.setUint32(20, size, true);
+          cv.setUint32(24, size, true);
+          cv.setUint16(28, nameBytes.length, true);
+          cv.setUint16(30, 0, true);
+          cv.setUint16(32, 0, true);
+          cv.setUint16(34, 0, true);
+          cv.setUint16(36, 0, true);
+          cv.setUint32(38, 0, true);
+          cv.setUint32(42, offset, true);
+          new Uint8Array(ch, 46).set(nameBytes);
+
+          centralParts.push(new Uint8Array(ch));
+          offset += 30 + nameBytes.length + size;
+        }
+
+        const centralSize = centralParts.reduce((s, a) => s + a.length, 0);
+        const eocd = new ArrayBuffer(22);
+        const ev = new DataView(eocd);
+        ev.setUint32(0, 0x06054b50, true);
+        ev.setUint16(4, 0, true);
+        ev.setUint16(6, 0, true);
+        ev.setUint16(8, files.length, true);
+        ev.setUint16(10, files.length, true);
+        ev.setUint32(12, centralSize, true);
+        ev.setUint32(16, offset, true);
+        ev.setUint16(20, 0, true);
+
+        return new Blob([...localParts, ...centralParts, new Uint8Array(eocd)], {
+          type: 'application/octet-stream',
+        });
+      }
+
+      function canvasToUint8(canvas) {
+        return new Promise(resolve => {
+          canvas.toBlob(async blob => {
+            const buf = await blob.arrayBuffer();
+            resolve(new Uint8Array(buf));
+          }, 'image/png');
+        });
+      }
+
+      function triggerDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      // --- 8. Event Listeners ---
+      els.fileInput.addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const img = new Image();
+        img.onload = () => {
+          const baseName = file.name.replace(/\.[^.]+$/, '').replace(/\s+/g, '_');
+          if (baseName) els.tplName.value = baseName;
+          loadImageIntoPipeline(img);
+          URL.revokeObjectURL(img.src);
+          showToast(`"${file.name}" yüklendi ve yeşil ekran işlendi.`);
+        };
+        img.src = URL.createObjectURL(file);
+      });
+
+      els.recalcBtn.addEventListener('click', () => {
+        state.manualRadii = null;
+        runFullAlgorithm();
+        showToast('Kenar çizgileri ve 4 köşe radyusu yeniden hesaplandı.');
+      });
+
+      els.autoRBtn.addEventListener('click', () => {
+        if (!state.analysis) return;
+        state.manualRadii = null;
+        const a = state.analysis.autoRadii;
+        els.rLT.value = a.LT; els.rLTVal.textContent = `${a.LT} px`;
+        els.rRT.value = a.RT; els.rRTVal.textContent = `${a.RT} px`;
+        els.rLB.value = a.LB; els.rLBVal.textContent = `${a.LB} px`;
+        els.rRB.value = a.RB; els.rRBVal.textContent = `${a.RB} px`;
+        runLayerRefreshOnly();
+      });
+
+      els.greenTol.addEventListener('input', () => {
+        els.greenTolVal.textContent = els.greenTol.value;
+        runFullAlgorithm();
+      });
+
+      els.edgeOffset.addEventListener('input', () => {
+        const v = Number(els.edgeOffset.value);
+        els.edgeOffsetVal.textContent = `${v >= 0 ? '+' : ''}${v} px`;
+        analyzeGeometry();
+        runLayerRefreshOnly();
+      });
+
+      ['LT', 'RT', 'LB', 'RB'].forEach(key => {
+        els['r' + key].addEventListener('input', () => {
+          const base = state.manualRadii || (state.analysis ? { ...state.analysis.autoRadii } : { LT: 0, RT: 0, LB: 0, RB: 0 });
+          const v = Number(els['r' + key].value);
+          base[key] = v;
+          state.manualRadii = base;
+          els['r' + key + 'Val'].textContent = `${v} px`;
+          runLayerRefreshOnly();
+        });
+      });
+
+      els.featherSlider.addEventListener('input', () => {
+        els.featherVal.textContent = `${els.featherSlider.value} px`;
+        runLayerRefreshOnly();
+      });
+
+      els.despillSlider.addEventListener('input', () => {
+        els.despillVal.textContent = `${els.despillSlider.value}%`;
+        runLayerRefreshOnly();
+      });
+
+      els.preserveNonGreen.addEventListener('change', runLayerRefreshOnly);
+      els.moveFgToGlare.addEventListener('change', runLayerRefreshOnly);
+      els.highlightFg.addEventListener('change', renderDisplay);
+      els.fgContrast.addEventListener('input', () => {
+        els.fgContrastVal.textContent = `${els.fgContrast.value}%`;
+        runLayerRefreshOnly();
+      });
+      els.fgThresh.addEventListener('input', () => {
+        els.fgThreshVal.textContent = els.fgThresh.value;
+        runLayerRefreshOnly();
+      });
+      els.fgFeather.addEventListener('input', () => {
+        els.fgFeatherVal.textContent = `${els.fgFeather.value}%`;
+        runLayerRefreshOnly();
+      });
+      els.camScale.addEventListener('input', () => {
+        els.camScaleVal.textContent = `${els.camScale.value}%`;
+        runLayerRefreshOnly();
+      });
+      document.getElementById('camShapeBtns').addEventListener('click', e => {
+        const btn = e.target.closest('.cam-shape-btn');
+        if (!btn) return;
+        state.camShape = btn.dataset.shape;
+        document.querySelectorAll('.cam-shape-btn').forEach(b => {
+          const active = b === btn;
+          b.className = active
+            ? 'cam-shape-btn py-1 px-1 rounded-lg text-[10px] sm:text-[11px] font-semibold transition bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 truncate'
+            : 'cam-shape-btn py-1 px-1 rounded-lg text-[10px] sm:text-[11px] font-semibold transition bg-slate-900 text-slate-300 border border-slate-800 truncate';
+        });
+        runLayerRefreshOnly();
+      });
+      els.brushSize.addEventListener('input', () => {
+        els.brushSizeVal.textContent = `${els.brushSize.value} px`;
+      });
+      els.clearBrushBtn.addEventListener('click', () => {
+        if (state.width && state.height) {
+          state.manualFrameEdit = new Int8Array(state.width * state.height);
+          runLayerRefreshOnly();
+          showToast('Fırça düzenlemeleri sıfırlandı.');
+        }
+      });
+
+      document.getElementById('brushModeBtns').addEventListener('click', e => {
+        const btn = e.target.closest('.brush-btn');
+        if (!btn) return;
+        state.brushMode = btn.dataset.brush;
+        document.querySelectorAll('.brush-btn').forEach(b => {
+          const active = b === btn;
+          const m = b.dataset.brush;
+          if (!active) {
+            b.className = 'brush-btn py-1 px-1 rounded-lg text-[10px] sm:text-[11px] font-semibold transition bg-slate-900 text-slate-300 border border-slate-800';
+          } else if (m === 'add') {
+            b.className = 'brush-btn py-1 px-1 rounded-lg text-[10px] sm:text-[11px] font-semibold transition bg-emerald-500/25 text-emerald-300 border border-emerald-500/60';
+          } else if (m === 'erase') {
+            b.className = 'brush-btn py-1 px-1 rounded-lg text-[10px] sm:text-[11px] font-semibold transition bg-rose-500/25 text-rose-300 border border-rose-500/60';
+          } else {
+            b.className = 'brush-btn py-1 px-1 rounded-lg text-[10px] sm:text-[11px] font-semibold transition bg-slate-800 text-slate-200 border border-slate-600';
+          }
+        });
+        displayCanvas.style.touchAction = (state.loupeActive || state.brushMode !== 'off') ? 'none' : 'auto';
+        if (state.brushMode !== 'off') {
+          // Switch preview to Ön Plan tab so user sees current frame + carved interior objects
+          const fgTab = document.querySelector('.view-tab[data-view="fg"]');
+          if (fgTab && state.currentView !== 'fg') fgTab.click();
+          showToast(state.brushMode === 'add' ? 'Fırça (+ Ekle): Oyulan ekran içinde eklemek için çiz.' : 'Fırça (− Sil): Oyulan ekran içindeki fazlalıkları çizerek sil.');
+        }
+      });
+
+      function paintCapsuleStroke(x0, y0, x1, y1) {
+        if (state.brushMode === 'off' || !state.manualFrameEdit) return;
+        const rad = Number(els.brushSize.value) / 2;
+        const val = state.brushMode === 'add' ? 1 : -1;
+        const minX = clamp(Math.floor(Math.min(x0, x1) - rad), 0, state.width - 1);
+        const maxX = clamp(Math.ceil(Math.max(x0, x1) + rad), 0, state.width - 1);
+        const minY = clamp(Math.floor(Math.min(y0, y1) - rad), 0, state.height - 1);
+        const maxY = clamp(Math.ceil(Math.max(y0, y1) + rad), 0, state.height - 1);
+        const r2 = rad * rad;
+        const dx = x1 - x0, dy = y1 - y0;
+        const len2 = dx * dx + dy * dy;
+        const sdfArr = state.lastSdfArr;
+
+        for (let y = minY; y <= maxY; y++) {
+          const row = y * state.width;
+          for (let x = minX; x <= maxX; x++) {
+            const p = row + x;
+            // Strictly only brush inside the carved screen region (never touch outer phone frame!)
+            if (sdfArr && sdfArr[p] <= 0) continue;
+            let t = 0;
+            if (len2 > 0.001) {
+              t = clamp(((x - x0) * dx + (y - y0) * dy) / len2, 0, 1);
+            }
+            const px = x0 + t * dx;
+            const py = y0 + t * dy;
+            if ((x - px) * (x - px) + (y - py) * (y - py) <= r2) {
+              state.manualFrameEdit[p] = val;
+            }
+          }
+        }
+        if (!state.paintRafPending) {
+          state.paintRafPending = true;
+          requestAnimationFrame(() => {
+            state.paintRafPending = false;
+            runLayerRefreshOnly();
+          });
+        }
+      }
+
+      function paintBrushAt(clientX, clientY, isStart) {
+        const rect = displayCanvas.getBoundingClientRect();
+        const ix = ((clientX - rect.left) / rect.width) * state.width;
+        const iy = ((clientY - rect.top) / rect.height) * state.height;
+        const prev = (!isStart && state.lastBrushPt) ? state.lastBrushPt : { x: ix, y: iy };
+        paintCapsuleStroke(prev.x, prev.y, ix, iy);
+        state.lastBrushPt = { x: ix, y: iy };
+      }
+
+      displayCanvas.addEventListener('mousedown', e => {
+        if (state.brushMode !== 'off') {
+          state.isPainting = true;
+          paintBrushAt(e.clientX, e.clientY, true);
+        }
+      });
+      window.addEventListener('mouseup', () => {
+        state.isPainting = false;
+        state.lastBrushPt = null;
+      });
+
+      els.loupeBtn.addEventListener('click', () => {
+        state.loupeActive = !state.loupeActive;
+        els.loupeBtn.className = state.loupeActive
+          ? 'shrink-0 inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-[10px] sm:text-xs font-medium bg-emerald-500/25 text-emerald-300 border border-emerald-500/50 transition'
+          : 'shrink-0 inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-[10px] sm:text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition';
+        displayCanvas.style.touchAction = state.loupeActive ? 'none' : 'auto';
+        if (!state.loupeActive) els.loupeCanvas.classList.add('hidden');
+        else showToast('Büyüteç açık: Önizleme üzerinde parmağını veya fareyi gezdir.');
+      });
+      els.enableGlare.addEventListener('change', runLayerRefreshOnly);
+
+      els.contrastSlider.addEventListener('input', () => {
+        els.contrastVal.textContent = `${els.contrastSlider.value}%`;
+        runLayerRefreshOnly();
+      });
+
+      els.glareThresh.addEventListener('input', () => {
+        els.glareThreshVal.textContent = els.glareThresh.value;
+        runLayerRefreshOnly();
+      });
+
+      els.glareStrength.addEventListener('input', () => {
+        els.glareStrengthVal.textContent = `${els.glareStrength.value}%`;
+        runLayerRefreshOnly();
+      });
+
+      els.tplName.addEventListener('input', updateMetadataUI);
+      els.tplAuthor.addEventListener('input', updateMetadataUI);
+
+      // View Tabs
+      document.getElementById('viewTabs').addEventListener('click', e => {
+        const btn = e.target.closest('.view-tab');
+        if (!btn) return;
+        state.currentView = btn.dataset.view;
+        document.querySelectorAll('.view-tab').forEach(b => {
+          const active = b === btn;
+          b.className = active
+            ? 'view-tab px-1 sm:px-2.5 py-1.5 rounded-lg text-[10px] sm:text-xs font-medium transition bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 truncate'
+            : 'view-tab px-1 sm:px-2.5 py-1.5 rounded-lg text-[10px] sm:text-xs font-medium transition text-slate-400 hover:text-slate-200 hover:bg-slate-800/70 border border-transparent truncate';
+        });
+        // On mobile, if user selects glare.png view, also switch control tab to Kontrast for instant preview!
+        if (state.currentView === 'glare') setMobileCtrlTab('glare');
+        renderDisplay();
+      });
+
+      function setMobileCtrlTab(key) {
+        document.querySelectorAll('.ctrl-tab').forEach(b => {
+          const active = b.dataset.ctrl === key;
+          b.className = active
+            ? 'ctrl-tab py-2 px-2 rounded-lg text-[11px] font-semibold transition bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+            : 'ctrl-tab py-2 px-2 rounded-lg text-[11px] font-semibold transition text-slate-400 hover:text-slate-200 border border-transparent';
+        });
+        document.querySelectorAll('.ctrl-panel').forEach(p => {
+          if (p.dataset.panel === key) {
+            p.classList.remove('hidden');
+          } else {
+            p.classList.add('hidden');
+          }
+        });
+      }
+
+      document.getElementById('mobileCtrlTabs').addEventListener('click', e => {
+        const btn = e.target.closest('.ctrl-tab');
+        if (!btn) return;
+        setMobileCtrlTab(btn.dataset.ctrl);
+      });
+
+      // Cursor / Touch Coordinate Readout + Interactive Magnifier Loupe
+      function updatePointerCoord(clientX, clientY, isTouch) {
+        if (!state.width) return;
+        const rect = displayCanvas.getBoundingClientRect();
+        const ix = clamp(Math.round(((clientX - rect.left) / rect.width) * state.width), 0, state.width);
+        const iy = clamp(Math.round(((clientY - rect.top) / rect.height) * state.height), 0, state.height);
+        els.cursorCoord.textContent = `x: ${ix}, y: ${iy}`;
+
+        if (!state.loupeActive) return;
+        const zoneRect = els.canvasDropZone.getBoundingClientRect();
+        const loupe = els.loupeCanvas;
+        const L = loupe.width;
+        const lctx = loupe.getContext('2d');
+
+        // Position loupe above finger on touch, or offset near cursor on desktop
+        const relX = clientX - zoneRect.left;
+        const relY = clientY - zoneRect.top;
+        const leftPos = clamp(relX - L / 2, 4, zoneRect.width - L - 4);
+        const topPos = clamp(relY - (isTouch ? L + 24 : L / 2 + 12), 4, zoneRect.height - L - 4);
+        loupe.style.left = `${leftPos}px`;
+        loupe.style.top = `${topPos}px`;
+        loupe.classList.remove('hidden');
+
+        // Draw 3.5x zoomed crop from displayCanvas
+        const zoom = 3.5;
+        const srcSize = L / zoom;
+        lctx.clearRect(0, 0, L, L);
+        lctx.save();
+        lctx.beginPath();
+        lctx.arc(L / 2, L / 2, L / 2, 0, Math.PI * 2);
+        lctx.clip();
+        lctx.fillStyle = '#0f172a';
+        lctx.fillRect(0, 0, L, L);
+        lctx.imageSmoothingEnabled = false;
+        lctx.drawImage(
+          displayCanvas,
+          ix - srcSize / 2, iy - srcSize / 2, srcSize, srcSize,
+          0, 0, L, L
+        );
+        // Crosshair
+        lctx.strokeStyle = 'rgba(52, 211, 153, 0.75)';
+        lctx.lineWidth = 1;
+        lctx.beginPath();
+        lctx.moveTo(L / 2, 0); lctx.lineTo(L / 2, L);
+        lctx.moveTo(0, L / 2); lctx.lineTo(L, L / 2);
+        lctx.stroke();
+        lctx.restore();
+      }
+      displayCanvas.addEventListener('mousemove', e => {
+        updatePointerCoord(e.clientX, e.clientY, false);
+        if (state.isPainting) paintBrushAt(e.clientX, e.clientY, false);
+      });
+      displayCanvas.addEventListener('mouseleave', () => els.loupeCanvas.classList.add('hidden'));
+      function applyPreviewTransform() {
+        state.zoom = clamp(Math.round(state.zoom * 100) / 100, 1, 6);
+        if (state.zoom <= 1.01) {
+          state.zoom = 1;
+          state.panX = 0;
+          state.panY = 0;
+        }
+        displayCanvas.style.transformOrigin = 'center center';
+        displayCanvas.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.zoom})`;
+        const pct = `${Math.round(state.zoom * 100)}%`;
+        els.zoomResetBtn.textContent = pct;
+        els.mobileZoomReset.textContent = `${pct} ↺`;
+        els.mobileZoomReset.classList.toggle('hidden', state.zoom <= 1.01);
+        els.canvasDropZone.style.touchAction = state.zoom > 1.01 ? 'none' : 'auto';
+      }
+
+      function setZoom(nextZoom) {
+        state.zoom = clamp(nextZoom, 1, 6);
+        applyPreviewTransform();
+      }
+
+      els.zoomInBtn.addEventListener('click', () => setZoom(state.zoom * 1.25));
+      els.zoomOutBtn.addEventListener('click', () => setZoom(state.zoom / 1.25));
+      els.zoomResetBtn.addEventListener('click', () => { state.zoom = 1; state.panX = 0; state.panY = 0; applyPreviewTransform(); });
+      els.mobileZoomReset.addEventListener('click', () => { state.zoom = 1; state.panX = 0; state.panY = 0; applyPreviewTransform(); });
+
+      // Desktop mouse wheel zoom
+      els.canvasDropZone.addEventListener('wheel', e => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+        setZoom(state.zoom * factor);
+      }, { passive: false });
+
+      function getTouchDist(t1, t2) {
+        return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+      }
+      function getTouchMid(t1, t2) {
+        return { x: (t1.clientX + t2.clientX) * 0.5, y: (t1.clientY + t2.clientY) * 0.5 };
+      }
+
+      // Two-finger pinch-to-zoom & pan on the entire preview zone
+      els.canvasDropZone.addEventListener('touchstart', e => {
+        if (e.touches.length === 2) {
+          state.isPinching = true;
+          state.isPanning = false;
+          state.isPainting = false;
+          state.lastBrushPt = null;
+          els.loupeCanvas.classList.add('hidden');
+          state.pinchStartDist = Math.max(10, getTouchDist(e.touches[0], e.touches[1]));
+          state.pinchStartZoom = state.zoom;
+          state.pinchStartMid = getTouchMid(e.touches[0], e.touches[1]);
+          state.pinchStartPan = { x: state.panX, y: state.panY };
+        } else if (e.touches.length === 1) {
+          state.isPinching = false;
+          if (state.brushMode === 'off' && !state.loupeActive && state.zoom > 1.01) {
+            state.isPanning = true;
+            state.panStart = { x: e.touches[0].clientX - state.panX, y: e.touches[0].clientY - state.panY };
+          }
+        }
+      }, { passive: true });
+
+      els.canvasDropZone.addEventListener('touchmove', e => {
+        if (e.touches.length === 2 && state.isPinching) {
+          e.preventDefault();
+          const dist = getTouchDist(e.touches[0], e.touches[1]);
+          const mid = getTouchMid(e.touches[0], e.touches[1]);
+          state.zoom = clamp(state.pinchStartZoom * (dist / state.pinchStartDist), 1, 6);
+          state.panX = state.pinchStartPan.x + (mid.x - state.pinchStartMid.x);
+          state.panY = state.pinchStartPan.y + (mid.y - state.pinchStartMid.y);
+          applyPreviewTransform();
+        } else if (e.touches.length === 1 && state.isPanning && state.zoom > 1.01) {
+          e.preventDefault();
+          state.panX = e.touches[0].clientX - state.panStart.x;
+          state.panY = e.touches[0].clientY - state.panStart.y;
+          applyPreviewTransform();
+        }
+      }, { passive: false });
+
+      els.canvasDropZone.addEventListener('touchend', e => {
+        if (e.touches.length < 2) state.isPinching = false;
+        if (e.touches.length === 0) state.isPanning = false;
+      });
+
+      displayCanvas.addEventListener('touchstart', e => {
+        if (e.touches.length === 2 || state.isPinching) return;
+        if (e.touches[0] && !state.isPanning) {
+          updatePointerCoord(e.touches[0].clientX, e.touches[0].clientY, true);
+          if (state.brushMode !== 'off') paintBrushAt(e.touches[0].clientX, e.touches[0].clientY, true);
+        }
+      }, { passive: true });
+      displayCanvas.addEventListener('touchmove', e => {
+        if (e.touches.length === 2 || state.isPinching || state.isPanning) return;
+        if (state.loupeActive || state.brushMode !== 'off') e.preventDefault();
+        if (e.touches[0]) {
+          updatePointerCoord(e.touches[0].clientX, e.touches[0].clientY, true);
+          if (state.brushMode !== 'off') paintBrushAt(e.touches[0].clientX, e.touches[0].clientY, false);
+        }
+      }, { passive: false });
+      displayCanvas.addEventListener('touchend', () => { els.loupeCanvas.classList.add('hidden'); state.lastBrushPt = null; });
+
+      // Copy template.json
+      els.copyJsonBtn.addEventListener('click', async () => {
+        const text = els.jsonPreview.textContent;
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
+        showToast('template.json panoya kopyalandı.');
+      });
+
+      // Download individual PNG layers
+      document.querySelectorAll('.dl-layer').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const map = { frame: frameCanvas, glare: glareCanvas, preview: previewCanvas };
+          const target = map[btn.dataset.dl];
+          if (!target) return;
+          target.toBlob(blob => {
+            triggerDownload(blob, `${btn.dataset.dl}.png`);
+            showToast(`${btn.dataset.dl}.png indirildi.`);
+          }, 'image/png');
+        });
+      });
+
+      // Package and download .htz
+      els.downloadHtzBtn.addEventListener('click', async () => {
+        if (!state.analysis) return;
+        const jsonObj = buildTemplateJson();
+        const jsonBytes = new TextEncoder().encode(JSON.stringify(jsonObj, null, 2));
+
+        const [frameBytes, shadowBytes, glareBytes, previewBytes] = await Promise.all([
+          canvasToUint8(frameCanvas),
+          canvasToUint8(shadowCanvas),
+          canvasToUint8(glareCanvas),
+          canvasToUint8(previewCanvas),
+        ]);
+
+        const zipBlob = buildZipBlob([
+          { name: 'frame.png', data: frameBytes },
+          { name: 'shadow.png', data: shadowBytes },
+          { name: 'glare.png', data: glareBytes },
+          { name: 'preview.png', data: previewBytes },
+          { name: 'template.json', data: jsonBytes },
+        ]);
+
+        const fileName = `${jsonObj.name || 'Cihaz_Adi_01'}.htz`;
+        triggerDownload(zipBlob, fileName);
+        showToast(`${fileName} paketi (5 dosya) başarıyla oluşturuldu!`);
+      });
+
+      // Collapsible info drawer toggle
+      els.toggleInfoBtn.addEventListener('click', () => {
+        const isHidden = els.algoInfoDrawer.classList.toggle('hidden');
+        els.toggleInfoBtn.textContent = isHidden ? 'Detay ▾' : 'Gizle ▴';
+      });
+
+      // Auto-attach - / + stepper buttons to every range slider so user can switch between Slider and -/+ modes
+      document.querySelectorAll('aside input[type="range"]').forEach(slider => {
+        const box = document.createElement('div');
+        box.className = 'stepper-box';
+        const btnMinus = document.createElement('button');
+        btnMinus.type = 'button';
+        btnMinus.textContent = '−';
+        btnMinus.className = 'py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-slate-100 font-bold text-sm border border-slate-700 transition';
+        const btnPlus = document.createElement('button');
+        btnPlus.type = 'button';
+        btnPlus.textContent = '+';
+        btnPlus.className = 'py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-slate-100 font-bold text-sm border border-slate-700 transition';
+
+        function stepBy(dir) {
+          const step = Number(slider.step) || 1;
+          const min = Number(slider.min);
+          const max = Number(slider.max);
+          const next = clamp(Math.round((Number(slider.value) + dir * step) * 100) / 100, min, max);
+          slider.value = next;
+          slider.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+
+        btnMinus.addEventListener('click', () => stepBy(-1));
+        btnPlus.addEventListener('click', () => stepBy(1));
+        box.append(btnMinus, btnPlus);
+        slider.insertAdjacentElement('afterend', box);
+      });
+
+      els.inputModeBtn.addEventListener('click', () => {
+        state.stepperMode = !state.stepperMode;
+        document.querySelector('aside').classList.toggle('stepper-mode', state.stepperMode);
+        els.inputModeBtn.textContent = state.stepperMode ? 'Mod: − / +' : 'Mod: Slider';
+        els.inputModeBtn.className = state.stepperMode
+          ? 'shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/40 transition lg:w-full'
+          : 'shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition lg:w-full';
+      });
+
+      // Automatic Light/Dark Theme (prefers-color-scheme) + Manual Toggle
+      const darkMedia = window.matchMedia('(prefers-color-scheme: dark)');
+      function applyTheme() {
+        const useDark = state.themePref === 'dark' || (state.themePref === 'auto' && darkMedia.matches);
+        document.documentElement.classList.toggle('light', !useDark);
+        document.documentElement.classList.toggle('dark', useDark);
+        const labelMap = { auto: 'Tema: Oto', light: 'Tema: Beyaz', dark: 'Tema: Siyah' };
+        els.themeBtn.querySelector('span').textContent = labelMap[state.themePref];
+      }
+
+      try {
+        const savedTheme = localStorage.getItem('htz_theme_pref');
+        if (savedTheme === 'auto' || savedTheme === 'light' || savedTheme === 'dark') {
+          state.themePref = savedTheme;
+        }
+      } catch {}
+
+      applyTheme();
+      if (darkMedia.addEventListener) {
+        darkMedia.addEventListener('change', () => { if (state.themePref === 'auto') applyTheme(); });
+      }
+      els.themeBtn.addEventListener('click', () => {
+        const order = ['auto', 'light', 'dark'];
+        state.themePref = order[(order.indexOf(state.themePref) + 1) % order.length];
+        try { localStorage.setItem('htz_theme_pref', state.themePref); } catch {}
+        applyTheme();
+      });
+
+      // =====================================================================
+      // UNIFIED LANGUAGE (75 languages + RTL), HELP MODAL, EMPTY DROPZONE,
+      // HTZ/ZIP DIRECT LOADER & SIGNED APK EXPORTER (HiShoot2i V2, API 36)
+      // =====================================================================
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+      }
+
+  // === VERBATIM HTZ -> APK ENGINE (HiShoot2i V2, API 36, v1+v2 signed) ===
+  const DEBUG_KEY_B64 =
+    "MIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQCgTVScnuwYxAYz3JEsNjZIYvRi3CY3nzM3XXKJeh523b19guAgJSG5DsVnbbxvUw72UO34OPe45SwE2cs/fSsfoSCrJmu3qEkJcbIoJJu91xdZ6qUjT2acdRqaPER8PILJHr4Hq7HOT7U7bmSqBOjTM+3lrbx8mBOij0mxqiLJ80nGmfV+lRkgedbvSYBeAPjy9E/T1SBf3+gKYWLYjErPIn6T+Xxhb05+OEWesaEfarWDBJYT4BymAEtI68CtuEm1AZRiC+lSpLzLnPInJJVBb+PrhzB7EK2Yo7RwwW885+8rYAd/YcvY06fr+ZT+nPslGbBvSxeoXUmD5NidygKhAgMBAAECggEAAZJmN5hSeL79P8oVo3d7PxjHDvl775PWV8MLxDxyCYy/ZVsZ8Mpra77DjayX6QcBVqCM16gyQ+jS9oUsFOzzULq9cjyGM1t9Xpq5MPivAnteOIgcYcnEcAPLvf6fJhaYmoGJt+OZkBF5latIRfoRCO861F5TRWz0dOsFttX+uVsnHErr+Sor40MJln+Y3P+p/Dla65pCpPKU0hP4CSDLuEzfkBGVmg+q/6YQzhlNzCYN8Rd++0AdP1ghqGdx9/qiEp9/W8h+sbmUZhbXqi1wHiqv0gz/U+pXmrvD57lVELzP90kmfM0zuvn5UdFmKifekck8btrlyWJTYh1JqpeXAQKBgQDUPljqFXz2MWoAWRMXApgjzZ1GcIO4l5dcHwr3nt4mi4Aq+lAaBs7OrGKenrFm/NEXf54gGJ1PTaEVcjBPJkdeZ4Ufr1E18XGX9ddvM2NI8PHVgknEU744EbmB7SAgucwbI8qTBMGLTcUBsNSgWZY0bvkcvoryT4uNvhSuzT21oQKBgQDBWaZVZoFgwHVtA/YsTbFMiEis8aFrN+eBa2xqh/I6+3K+cztcWHP3khrJQXI2MgMzUbLTULMz33jspqSnpiYgk6G31q1qGQIhK4ndJ/UVWVA6sSql+sM5bGSRL94XNTDil8kABxvyWAK+EO5DRy/PD4lvx/CCyGkfvTrmJT8tAQKBgFb0XDU7LIEo6YbO95U7yN0SRlcvjae445goV7PvcJBWIuJ4vwyKsXvXAGiAF6pb9cYs0LnRm9F7un0w1T34LtEslEvQ5fK1wpZBcEvsv8aIgGu6/0HiFVKfYGMspTcDJ+4OkdX94tWRvR7eNZ6kVXeR55mxLvfrQv+FWq/rAldBAoGAB3SMfFiCfpeNL5HqiRTJ1Fig7MI4Zij2rT/WI1lwlqOhbgSFcm8asZ4ZmE8Et2BATVdGHO3MqyBfykg2qxw19iWbI7qMXz3tnhfOrg9fXN5fwJOaQGIl6u3qBssgtiZf5yzRHEYp5rNMD8YZWdDB4CsKMpw0Aub1XrruLXecMwECgYAwCXW1y3QDqHtHdP5jneEaiNmqfK4UV1p3BYFOaurcesXJBVBXS2toVWtKFhSipXuLpR/Bk7Iq//q8dajQbk/6+pRwXWkzsPpNuNG7UnTNBv1BoxeCXcfMzigZO/DRFVvZvxNao4uSb+zi6eeNFusS6xggU71nfgEQpKKKUZiT/g==";
+  const DEBUG_CERT_B64 =
+    "MIIDTzCCAjegAwIBAgIUSKfURh6qvx+SnEnPfUGWIKZ60gIwDQYJKoZIhvcNAQELBQAwNzETMBEGA1UEAwwKSFRaIFN0dWRpbzETMBEGA1UECgwKSFRaIFN0dWRpbzELMAkGA1UEBhMCVFIwHhcNMjYxMjEyMjAzNzQzWhcNMzYxMjA5MjAzNzQzWjA3MRMwEQYDVQQDDApIVFogU3R1ZGlvMRMwEQYDVQQKDApIVFogU3R1ZGlvMQswCQYDVQQGEwJUUjCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBAKBNVJye7BjEBjPckSw2Nkhi9GLcJjefMzddcol6HnbdvX2C4CAlIbkOxWdtvG9TDvZQ7fg497jlLATZyz99Kx+hIKsma7eoSQlxsigkm73XF1nqpSNPZpx1Gpo8RHw8gskevgersc5PtTtuZKoE6NMz7eWtvHyYE6KPSbGqIsnzScaZ9X6VGSB51u9JgF4A+PL0T9PVIF/f6AphYtiMSs8ifpP5fGFvTn44RZ6xoR9qtYMElhPgHKYAS0jrwK24SbUBlGIL6VKkvMuc8icklUFv4+uHMHsQrZijtHDBbzzn7ytgB39hy9jTp+v5lP6c+yUZsG9LF6hdSYPk2J3KAqECAwEAAaNTMFEwHQYDVR0OBBYEFGJ8IAEdNmQbaL9J6sdXi4ji2F+AMB8GA1UdIwQYMBaAFGJ8IAEdNmQbaL9J6sdXi4ji2F+AMA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZIhvcNAQELBQADggEBAHvfDhFx3htF0GpmEtT7QtPfOJdDcb0WXH2C2xP0ASEwmdhnDU7jID6G0iUIEmocnaDr/K0QlR26HIM3sYJvaMTPBy96mFHCEhP41BVU92p77AmXupUEOkq3CtOpCL0EDDcQxW33CKNo1FN+23zaHQv9LcXvGqbmf9GXq5153qz50NZI4pEodL5tP7rUKIEbclHg/+5nOBdVZEjVHjOlmeLNQNxd6XfQrE1IDRJd5a5ozmSo5vCgmCQpznZWOYLnOwbNhG1OlE0Jmrzt3svEz6wKquj2cgN6+47ReImUxWX0IFpQMI/Mioqn2Fm9Q1XrY7WSh8kRa1os/mTX5TIzyWo=";
+  const LANGUAGES = [{"code": "tr", "name": "Türkçe"}, {"code": "en", "name": "English"}, {"code": "pt-BR", "name": "Português (Brasil)"}, {"code": "pt-PT", "name": "Português (Portugal)"}, {"code": "es", "name": "Español"}, {"code": "es-419", "name": "Español (LatAm)"}, {"code": "de", "name": "Deutsch"}, {"code": "fr", "name": "Français"}, {"code": "it", "name": "Italiano"}, {"code": "ru", "name": "Русский"}, {"code": "ar", "name": "العربية"}, {"code": "fa", "name": "فارسی"}, {"code": "zh", "name": "简体中文"}, {"code": "zh-TW", "name": "繁體中文"}, {"code": "ja", "name": "日本語"}, {"code": "ko", "name": "한국어"}, {"code": "hi", "name": "हिन्दी"}, {"code": "bn", "name": "বাংলা"}, {"code": "ur", "name": "اردو"}, {"code": "id", "name": "Bahasa Indonesia"}, {"code": "ms", "name": "Bahasa Melayu"}, {"code": "tl", "name": "Tagalog"}, {"code": "nl", "name": "Nederlands"}, {"code": "pl", "name": "Polski"}, {"code": "uk", "name": "Українська"}, {"code": "vi", "name": "Tiếng Việt"}, {"code": "th", "name": "ไทย"}, {"code": "sv", "name": "Svenska"}, {"code": "da", "name": "Dansk"}, {"code": "no", "name": "Norsk"}, {"code": "fi", "name": "Suomi"}, {"code": "cs", "name": "Čeština"}, {"code": "sk", "name": "Slovenčina"}, {"code": "hu", "name": "Magyar"}, {"code": "el", "name": "Ελληνικά"}, {"code": "ro", "name": "Română"}, {"code": "bg", "name": "Български"}, {"code": "hr", "name": "Hrvatski"}, {"code": "sr", "name": "Српски"}, {"code": "he", "name": "עברית"}, {"code": "ca", "name": "Català"}, {"code": "az", "name": "Azərbaycan"}, {"code": "uz", "name": "O‘zbek"}, {"code": "kk", "name": "Қазақша"}, {"code": "sw", "name": "Kiswahili"}, {"code": "ota", "name": "لسان عثمانى"}, {"code": "ta", "name": "தமிழ்"}, {"code": "te", "name": "తెలుగు"}, {"code": "mr", "name": "मराठी"}, {"code": "pa", "name": "ਪੰਜਾਬੀ"}, {"code": "gu", "name": "ગુજરાતી"}, {"code": "ml", "name": "മലയാളം"}, {"code": "kn", "name": "ಕನ್ನಡ"}, {"code": "my", "name": "မြန်မာ"}, {"code": "km", "name": "ខ្មែរ"}, {"code": "lo", "name": "ລາວ"}, {"code": "ne", "name": "नेपाली"}, {"code": "si", "name": "සිංහල"}, {"code": "ka", "name": "ქართული"}, {"code": "hy", "name": "Հայերեն"}, {"code": "et", "name": "Eesti"}, {"code": "lv", "name": "Latviešu"}, {"code": "lt", "name": "Lietuvių"}, {"code": "sl", "name": "Slovenščina"}, {"code": "sq", "name": "Shqip"}, {"code": "mk", "name": "Македонски"}, {"code": "bs", "name": "Bosanski"}, {"code": "is", "name": "Íslenska"}, {"code": "ga", "name": "Gaeilge"}, {"code": "cy", "name": "Cymraeg"}, {"code": "eu", "name": "Euskara"}, {"code": "gl", "name": "Galego"}, {"code": "af", "name": "Afrikaans"}, {"code": "am", "name": "አማርኛ"}, {"code": "yo", "name": "Yorùbá"}];
+  const RTL_LANGS = new Set(["ar", "fa", "ur", "he", "ota"]);
+  function adler32(bytes, start = 0, len = bytes.length - start) {
+    let a = 1, b = 0;
+    for (let i = start; i < start + len; i++) {
+      a = (a + bytes[i]) % 65521;
+      b = (b + a) % 65521;
+    }
+    return ((b << 16) | a) >>> 0;
+  }
+  function concatBytes(arrays) {
+    let total = 0;
+    for (const a of arrays) total += a.length;
+    const out = new Uint8Array(total);
+    let off = 0;
+    for (const a of arrays) { out.set(a, off); off += a.length; }
+    return out;
+  }
+  function u8(...vals) { return new Uint8Array(vals); }
+  function utf8(str) { return new TextEncoder().encode(str); }
+  function b64ToBytes(b64) {
+    const bin = atob(b64.replace(/\s+/g, ""));
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function bytesToB64(bytes) {
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+  function u16le(v) { const b = new Uint8Array(2); new DataView(b.buffer).setUint16(0, v & 0xFFFF, true); return b; }
+  function u32le(v) { const b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, v >>> 0, true); return b; }
+  function i32le(v) { const b = new Uint8Array(4); new DataView(b.buffer).setInt32(0, v | 0, true); return b; }
+  function u64le(v) {
+    const b = new Uint8Array(8);
+    const dv = new DataView(b.buffer);
+    dv.setUint32(0, v >>> 0, true);
+    dv.setUint32(4, Math.floor(v / 4294967296) >>> 0, true);
+    return b;
+  }
+
+  async function sha256(bytes) {
+    return new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+  }
+  async function sha1(bytes) {
+    return new Uint8Array(await crypto.subtle.digest("SHA-1", bytes));
+  }
+  async function deflateRaw(bytes) {
+    if (typeof CompressionStream === "undefined") return { method: 0, data: bytes };
+    const cs = new CompressionStream("deflate-raw");
+    const writer = cs.writable.getWriter();
+    writer.write(bytes);
+    writer.close();
+    const out = new Uint8Array(await new Response(cs.readable).arrayBuffer());
+    return out.length < bytes.length ? { method: 8, data: out } : { method: 0, data: bytes };
+  }
+  async function inflateRaw(bytes) {
+    if (typeof DecompressionStream === "undefined") throw new Error("Tarayıcı DEFLATE sıkıştırma açmayı desteklemiyor.");
+    const ds = new DecompressionStream("deflate-raw");
+    const writer = ds.writable.getWriter();
+    writer.write(bytes);
+    writer.close();
+    return new Uint8Array(await new Response(ds.readable).arrayBuffer());
+  }
+
+  // ------------------------------------------------------------------------
+  // Minimal ZIP Reader for .htz
+  // ------------------------------------------------------------------------
+  async function readZip(buffer) {
+    const bytes = new Uint8Array(buffer);
+    const dv = new DataView(buffer);
+    let eocdOff = -1;
+    for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+      if (dv.getUint32(i, true) === 0x06054B50) { eocdOff = i; break; }
+    }
+    if (eocdOff < 0) throw new Error("Geçersiz ZIP / .htz dosyası.");
+    const entryCount = dv.getUint16(eocdOff + 10, true);
+    let cdOff = dv.getUint32(eocdOff + 16, true);
+    const entries = {};
+    for (let i = 0; i < entryCount; i++) {
+      if (dv.getUint32(cdOff, true) !== 0x02014B50) throw new Error("ZIP merkez dizini bozuk.");
+      const method = dv.getUint16(cdOff + 10, true);
+      const compSize = dv.getUint32(cdOff + 20, true);
+      const nameLen = dv.getUint16(cdOff + 28, true);
+      const extraLen = dv.getUint16(cdOff + 30, true);
+      const commentLen = dv.getUint16(cdOff + 32, true);
+      const lfhOff = dv.getUint32(cdOff + 42, true);
+      const name = new TextDecoder().decode(bytes.subarray(cdOff + 46, cdOff + 46 + nameLen));
+      cdOff += 46 + nameLen + extraLen + commentLen;
+
+      if (dv.getUint32(lfhOff, true) !== 0x04034B50) continue;
+      const lNameLen = dv.getUint16(lfhOff + 26, true);
+      const lExtraLen = dv.getUint16(lfhOff + 28, true);
+      const dataStart = lfhOff + 30 + lNameLen + lExtraLen;
+      const compData = bytes.subarray(dataStart, dataStart + compSize);
+      if (method === 0) entries[name] = compData.slice();
+      else if (method === 8) entries[name] = await inflateRaw(compData);
+      else throw new Error(`Desteklenmeyen sıkıştırma metodu: ${method} (${name})`);
+    }
+    return entries;
+  }
+  async function makeLauncherIcon(pngBytes) {
+    const blob = new Blob([pngBytes], { type: "image/png" });
+    const img = await new Promise((resolve, reject) => {
+      const i = new Image();
+      const url = URL.createObjectURL(blob);
+      i.onload = () => { URL.revokeObjectURL(url); resolve(i); };
+      i.onerror = () => { URL.revokeObjectURL(url); reject(new Error("İkon oluşturulamadı.")); };
+      i.src = url;
+    });
+    const canvas = document.createElement("canvas");
+    canvas.width = 144; canvas.height = 144;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(img, 0, 0, 144, 144);
+    const outBlob = await new Promise(res => canvas.toBlob(res, "image/png"));
+    return new Uint8Array(await outBlob.arrayBuffer());
+  }
+
+  // ------------------------------------------------------------------------
+  // Android Binary Builders (AXML, resources.arsc, classes.dex)
+  // ------------------------------------------------------------------------
+  function buildStringPoolChunk(strings, isUtf8) {
+    const dataParts = [];
+    const offsets = [];
+    let cursor = 0;
+    for (const s of strings) {
+      offsets.push(cursor);
+      if (isUtf8) {
+        const u = utf8(s);
+        const chunk = concatBytes([u8(s.length & 0x7F, u.length & 0x7F), u, u8(0)]);
+        dataParts.push(chunk);
+        cursor += chunk.length;
+      } else {
+        const arr = new Uint8Array(2 + s.length * 2 + 2);
+        const dv = new DataView(arr.buffer);
+        dv.setUint16(0, s.length, true);
+        for (let i = 0; i < s.length; i++) dv.setUint16(2 + i * 2, s.charCodeAt(i), true);
+        dataParts.push(arr);
+        cursor += arr.length;
+      }
+    }
+    const pad = (4 - (cursor % 4)) % 4;
+    if (pad) dataParts.push(new Uint8Array(pad));
+    const data = concatBytes(dataParts);
+    const hdrSize = 28;
+    const offSize = strings.length * 4;
+    const total = hdrSize + offSize + data.length;
+    return concatBytes([
+      u16le(0x0001), u16le(hdrSize), u32le(total),
+      u32le(strings.length), u32le(0),
+      u32le(isUtf8 ? 0x100 : 0),
+      u32le(hdrSize + offSize), u32le(0),
+      concatBytes(offsets.map(u32le)),
+      data
+    ]);
+  }
+
+  function axmlStartNs(uriIdx) {
+    return concatBytes([u16le(0x0100), u16le(16), u32le(24), u32le(1), i32le(-1), i32le(-1), u32le(uriIdx)]);
+  }
+  function axmlEndNs(uriIdx) {
+    return concatBytes([u16le(0x0101), u16le(16), u32le(24), u32le(1), i32le(-1), i32le(-1), u32le(uriIdx)]);
+  }
+  function axmlStartTag(nameIdx, attrs) {
+    const size = 36 + attrs.length * 20;
+    const head = concatBytes([
+      u16le(0x0102), u16le(16), u32le(size), u32le(1), i32le(-1),
+      i32le(-1), u32le(nameIdx),
+      u16le(20), u16le(20), u16le(attrs.length),
+      u16le(0), u16le(0), u16le(0)
+    ]);
+    const attrParts = attrs.map(a => concatBytes([
+      i32le(a.ns), i32le(a.name), i32le(a.raw),
+      u16le(8), u8(0, a.type), i32le(a.data)
+    ]));
+    return concatBytes([head, ...attrParts]);
+  }
+  function axmlEndTag(nameIdx) {
+    return concatBytes([u16le(0x0103), u16le(16), u32le(24), u32le(1), i32le(-1), i32le(-1), u32le(nameIdx)]);
+  }
+
+  function buildBinaryManifest(packageName, versionCode, versionName, minSdk, targetSdk) {
+    const strings = [
+      "http://schemas.android.com/apk/res/android",
+      "versionCode", "versionName", "compileSdkVersion", "compileSdkVersionCodename",
+      "minSdkVersion", "targetSdkVersion", "label", "icon", "allowBackup", "hasCode",
+      "name", "value", "exported", "package", "platformBuildVersionCode", "platformBuildVersionName",
+      "manifest", "uses-sdk", "application", "meta-data", "activity", "intent-filter", "action", "category",
+      packageName, versionName, "16", "org.illegaller.ratabb.hishoot2i.TEMPLATE",
+      ".MainActivity", "android.intent.category.DEFAULT"
+    ];
+    const resIds = [
+      0, 0x0101021B, 0x0101021C, 0x01010572, 0x01010573,
+      0x0101020C, 0x01010270, 0x01010001, 0x01010002, 0x01010280,
+      0x0101000C, 0x01010003, 0x01010024, 0x01010010
+    ];
+    const sp = buildStringPoolChunk(strings, false);
+    const rm = concatBytes([u16le(0x0180), u16le(8), u32le(8 + resIds.length * 4), ...resIds.map(u32le)]);
+    const body = concatBytes([
+      axmlStartNs(0),
+      axmlStartTag(17, [
+        { ns: -1, name: 14, raw: 25, type: 0x03, data: 25 },
+        { ns: -1, name: 15, raw: -1, type: 0x10, data: targetSdk },
+        { ns: -1, name: 16, raw: 27, type: 0x03, data: 27 },
+        { ns: 0, name: 1, raw: -1, type: 0x10, data: versionCode },
+        { ns: 0, name: 2, raw: 26, type: 0x03, data: 26 },
+        { ns: 0, name: 3, raw: -1, type: 0x10, data: targetSdk },
+        { ns: 0, name: 4, raw: 27, type: 0x03, data: 27 }
+      ]),
+      axmlStartTag(18, [
+        { ns: 0, name: 5, raw: -1, type: 0x10, data: minSdk },
+        { ns: 0, name: 6, raw: -1, type: 0x10, data: targetSdk }
+      ]),
+      axmlEndTag(18),
+      axmlStartTag(19, [
+        { ns: 0, name: 7, raw: -1, type: 0x01, data: 0x7F040000 },
+        { ns: 0, name: 8, raw: -1, type: 0x01, data: 0x7F030000 },
+        { ns: 0, name: 9, raw: -1, type: 0x12, data: 0 },
+        { ns: 0, name: 10, raw: -1, type: 0x12, data: 0 }
+      ]),
+      axmlStartTag(20, [
+        { ns: 0, name: 11, raw: 28, type: 0x03, data: 28 },
+        { ns: 0, name: 12, raw: -1, type: 0x10, data: 2 }
+      ]),
+      axmlEndTag(20),
+      axmlStartTag(21, [
+        { ns: 0, name: 11, raw: 29, type: 0x03, data: 29 },
+        { ns: 0, name: 13, raw: -1, type: 0x12, data: -1 }
+      ]),
+      axmlStartTag(22, []),
+      axmlStartTag(23, [{ ns: 0, name: 11, raw: 28, type: 0x03, data: 28 }]),
+      axmlEndTag(23),
+      axmlStartTag(24, [{ ns: 0, name: 11, raw: 30, type: 0x03, data: 30 }]),
+      axmlEndTag(24),
+      axmlEndTag(22),
+      axmlEndTag(21),
+      axmlEndTag(19),
+      axmlEndTag(17),
+      axmlEndNs(0)
+    ]);
+    return concatBytes([u16le(0x0003), u16le(8), u32le(8 + sp.length + rm.length + body.length), sp, rm, body]);
+  }
+
+  function buildTypeSpecAndType(typeId, entries) {
+    const specSize = 16 + entries.length * 4;
+    const spec = concatBytes([
+      u16le(0x0202), u16le(16), u32le(specSize),
+      u8(typeId, 0), u16le(0), u32le(entries.length),
+      new Uint8Array(entries.length * 4)
+    ]);
+    const hdrSize = 84;
+    const offsetsSize = entries.length * 4;
+    const entryBytes = entries.length * 16;
+    const type = new Uint8Array(hdrSize + offsetsSize + entryBytes);
+    const dv = new DataView(type.buffer);
+    dv.setUint16(0, 0x0201, true);
+    dv.setUint16(2, hdrSize, true);
+    dv.setUint32(4, type.length, true);
+    type[8] = typeId;
+    dv.setUint32(12, entries.length, true);
+    dv.setUint32(16, hdrSize + offsetsSize, true);
+    dv.setUint32(20, 64, true);
+    let pos = hdrSize;
+    for (let i = 0; i < entries.length; i++) { dv.setUint32(pos, i * 16, true); pos += 4; }
+    for (const [kIdx, vIdx] of entries) {
+      dv.setUint16(pos, 8, true); pos += 4;
+      dv.setUint32(pos, kIdx, true); pos += 4;
+      dv.setUint16(pos, 8, true); pos += 3;
+      type[pos++] = 0x03;
+      dv.setUint32(pos, vIdx, true); pos += 4;
+    }
+    return concatBytes([spec, type]);
+  }
+
+  function buildResourcesArsc(packageName, appName) {
+    const valPool = buildStringPoolChunk([
+      "res/drawable/frame.png",
+      "res/drawable/glare.png",
+      "res/drawable/preview.png",
+      "res/drawable/shadow.png",
+      "res/mipmap-xxxhdpi/ic_launcher.png",
+      appName
+    ], true);
+    const typeNames = buildStringPoolChunk(["attr", "drawable", "mipmap", "string"], true);
+    const keyNames = buildStringPoolChunk(["frame", "glare", "preview", "shadow", "ic_launcher", "app_name"], true);
+    const pkgBody = concatBytes([
+      typeNames, keyNames,
+      buildTypeSpecAndType(1, []),
+      buildTypeSpecAndType(2, [[0, 0], [1, 1], [2, 2], [3, 3]]),
+      buildTypeSpecAndType(3, [[4, 4]]),
+      buildTypeSpecAndType(4, [[5, 5]])
+    ]);
+    const pkgHdrSize = 288;
+    const pkgSize = pkgHdrSize + pkgBody.length;
+    const pkgHdr = new Uint8Array(pkgHdrSize);
+    const dv = new DataView(pkgHdr.buffer);
+    dv.setUint16(0, 0x0200, true);
+    dv.setUint16(2, pkgHdrSize, true);
+    dv.setUint32(4, pkgSize, true);
+    dv.setUint32(8, 0x7F, true);
+    const cleanPkg = packageName.slice(0, 127);
+    for (let i = 0; i < cleanPkg.length; i++) dv.setUint16(12 + i * 2, cleanPkg.charCodeAt(i), true);
+    dv.setUint32(268, pkgHdrSize, true);
+    dv.setUint32(272, 4, true);
+    dv.setUint32(276, pkgHdrSize + typeNames.length, true);
+    dv.setUint32(280, 6, true);
+    dv.setUint32(284, 0, true);
+    const total = 12 + valPool.length + pkgSize;
+    return concatBytes([u16le(0x0002), u16le(12), u32le(total), u32le(1), valPool, pkgHdr, pkgBody]);
+  }
+
+  async function buildMinimalDex() {
+    const dex = new Uint8Array(112);
+    dex.set([0x64, 0x65, 0x78, 0x0A, 0x30, 0x33, 0x35, 0x00], 0);
+    const dv = new DataView(dex.buffer);
+    dv.setUint32(32, 112, true);
+    dv.setUint32(36, 112, true);
+    dv.setUint32(40, 0x12345678, true);
+    const hash = await sha1(dex.subarray(32, 112));
+    dex.set(hash, 12);
+    dv.setUint32(8, adler32(dex, 12, 100), true);
+    return dex;
+  }
+
+  // ------------------------------------------------------------------------
+  // DER / PKCS#7 / APK Signature Scheme v1 & v2 Signing
+  // ------------------------------------------------------------------------
+  function readTlv(buf, offset) {
+    let idx = offset + 1;
+    const b = buf[idx++];
+    let len = b;
+    if (b & 0x80) {
+      const count = b & 0x7F;
+      len = 0;
+      for (let i = 0; i < count; i++) len = (len << 8) | buf[idx++];
+    }
+    return { contentOffset: idx, nextOffset: idx + len };
+  }
+  function derLen(len) {
+    if (len < 128) return u8(len);
+    if (len < 256) return u8(0x81, len);
+    return u8(0x82, (len >> 8) & 0xFF, len & 0xFF);
+  }
+  const derTag = (tag, body) => concatBytes([u8(tag), derLen(body.length), body]);
+  const derSeq = b => derTag(0x30, b);
+  const derSet = b => derTag(0x31, b);
+  const derOid = b => derTag(0x06, b);
+  const derOctet = b => derTag(0x04, b);
+  const derInt1 = () => u8(0x02, 0x01, 0x01);
+
+  async function importPrivateKey() {
+    return crypto.subtle.importKey(
+      "pkcs8",
+      b64ToBytes(DEBUG_KEY_B64),
+      { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+      false,
+      ["sign"]
+    );
+  }
+
+  function extractSpkiFromCert(certDer) {
+    const certTlv = readTlv(certDer, 0);
+    const tbsTlv = readTlv(certDer, certTlv.contentOffset);
+    let pos = tbsTlv.contentOffset;
+    let t = readTlv(certDer, pos);
+    if ((certDer[pos] & 0xE0) === 0xA0) pos = t.nextOffset; // version
+    t = readTlv(certDer, pos); // serial
+    const serialBytes = certDer.subarray(pos, t.nextOffset);
+    t = readTlv(certDer, t.nextOffset); // sigAlg
+    t = readTlv(certDer, t.nextOffset); // issuer
+    const issuerBytes = certDer.subarray(readTlv(certDer, readTlv(certDer, pos).nextOffset).nextOffset, t.nextOffset);
+    t = readTlv(certDer, t.nextOffset); // validity
+    t = readTlv(certDer, t.nextOffset); // subject
+    const spkiStart = t.nextOffset;
+    const spkiTlv = readTlv(certDer, spkiStart);
+    const spkiBytes = certDer.subarray(spkiStart, spkiTlv.nextOffset);
+    return { serialBytes, issuerBytes, spkiBytes };
+  }
+
+  async function signPkcs7(sfBytes, privKey, certDer, certInfo) {
+    const sig = new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", privKey, sfBytes));
+    const oidSignedData = derOid(u8(0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x07, 0x02));
+    const oidData = derOid(u8(0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x07, 0x01));
+    const oidSha256 = derOid(u8(0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x01));
+    const oidRsa = derOid(u8(0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x01));
+    const derNull = u8(0x05, 0x00);
+    const sha256AlgId = derSeq(concatBytes([oidSha256, derNull]));
+    const rsaAlgId = derSeq(concatBytes([oidRsa, derNull]));
+    const issuerAndSerial = derSeq(concatBytes([certInfo.issuerBytes, certInfo.serialBytes]));
+    const signerInfo = derSeq(concatBytes([derInt1(), issuerAndSerial, sha256AlgId, rsaAlgId, derOctet(sig)]));
+    const signedData = derSeq(concatBytes([derInt1(), derSet(sha256AlgId), derSeq(oidData), derTag(0xA0, certDer), derSet(signerInfo)]));
+    return derSeq(concatBytes([oidSignedData, derTag(0xA0, signedData)]));
+  }
+
+  const lenPrefixed = data => concatBytes([u32le(data.length), data]);
+
+  async function computeZipSectionsSha256(sec1, sec3, sec4) {
+    const chunkDigests = [];
+    let totalChunks = 0;
+    const chunkSize = 1024 * 1024;
+    for (const sec of [sec1, sec3, sec4]) {
+      for (let off = 0; off < sec.length; off += chunkSize) {
+        const len = Math.min(chunkSize, sec.length - off);
+        const hdr = concatBytes([u8(0xA5), u32le(len)]);
+        chunkDigests.push(await sha256(concatBytes([hdr, sec.subarray(off, off + len)])));
+        totalChunks++;
+      }
+    }
+    const topHdr = concatBytes([u8(0x5A), u32le(totalChunks)]);
+    return await sha256(concatBytes([topHdr, ...chunkDigests]));
+  }
+
+  async function buildApkSigBlockV2(sec1, cd, eocd, privKey, certDer, spkiBytes) {
+    const digest = await computeZipSectionsSha256(sec1, cd, eocd);
+    const sigAlgId = 0x0103;
+    const digestsSeq = lenPrefixed(lenPrefixed(concatBytes([u32le(sigAlgId), u32le(digest.length), digest])));
+    const certsSeq = lenPrefixed(lenPrefixed(certDer));
+    const signedData = concatBytes([digestsSeq, certsSeq, u32le(0)]);
+    const sigBytes = new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", privKey, signedData));
+    const sigsSeq = lenPrefixed(lenPrefixed(concatBytes([u32le(sigAlgId), u32le(sigBytes.length), sigBytes])));
+    const signer = concatBytes([lenPrefixed(signedData), sigsSeq, lenPrefixed(spkiBytes)]);
+    const payload = lenPrefixed(lenPrefixed(signer));
+    const pairBodySize = 4 + payload.length;
+    const pair = concatBytes([u64le(pairBodySize), u32le(0x7109871A), payload]);
+    const blockSize = pair.length + 8 + 16;
+    return concatBytes([u64le(blockSize), pair, u64le(blockSize), utf8("APK Sig Block 42")]);
+  }
+
+  function buildEocd(entryCount, cdSize, cdOffset) {
+    return concatBytes([
+      u32le(0x06054B50), u16le(0), u16le(0),
+      u16le(entryCount), u16le(entryCount),
+      u32le(cdSize), u32le(cdOffset), u16le(0)
+    ]);
+  }
+
+  async function buildSignedApk(entries) {
+    const orderedNames = Object.keys(entries).sort();
+    let manifestStr = "Manifest-Version: 1.0\r\nCreated-By: HTZ Studio Web Packager\r\n\r\n";
+    const digests = {};
+    for (const name of orderedNames) {
+      digests[name] = bytesToB64(await sha256(entries[name]));
+      manifestStr += `Name: ${name}\r\nSHA-256-Digest: ${digests[name]}\r\n\r\n`;
+    }
+    const manifestBytes = utf8(manifestStr);
+
+    let sfStr = "Signature-Version: 1.0\r\nCreated-By: HTZ Studio Web Packager\r\n";
+    sfStr += `SHA-256-Digest-Manifest: ${bytesToB64(await sha256(manifestBytes))}\r\n\r\n`;
+    for (const name of orderedNames) {
+      const hdr = utf8(`Name: ${name}\r\nSHA-256-Digest: ${digests[name]}\r\n\r\n`);
+      sfStr += `Name: ${name}\r\nSHA-256-Digest: ${bytesToB64(await sha256(hdr))}\r\n\r\n`;
+    }
+    const sfBytes = utf8(sfStr);
+
+    const privKey = await importPrivateKey();
+    const certDer = b64ToBytes(DEBUG_CERT_B64);
+    const certInfo = extractSpkiFromCert(certDer);
+    const rsaBytes = await signPkcs7(sfBytes, privKey, certDer, certInfo);
+
+    const all = {};
+    for (const n of orderedNames) all[n] = entries[n];
+    all["META-INF/MANIFEST.MF"] = manifestBytes;
+    all["META-INF/CERT.SF"] = sfBytes;
+    all["META-INF/CERT.RSA"] = rsaBytes;
+
+    const storedExt = [".png", ".jpg", "resources.arsc"];
+    const lfhParts = [];
+    const cdParts = [];
+    let localOff = 0;
+    let count = 0;
+
+    for (const [name, raw] of Object.entries(all)) {
+      const nameBytes = utf8(name);
+      const crc = crc32(raw);
+      const useStored = name === "resources.arsc" || storedExt.some(ext => name.endsWith(ext));
+      const { method, data } = useStored ? { method: 0, data: raw } : await deflateRaw(raw);
+      const padLen = useStored ? ((4 - ((localOff + 30 + nameBytes.length) % 4)) % 4) : 0;
+      const extra = new Uint8Array(padLen);
+      const lfh = concatBytes([
+        u32le(0x04034B50), u16le(20), u16le(0), u16le(method),
+        u16le(0), u16le(0x4E21), u32le(crc), u32le(data.length), u32le(raw.length),
+        u16le(nameBytes.length), u16le(extra.length), nameBytes, extra
+      ]);
+      const cdfh = concatBytes([
+        u32le(0x02014B50), u16le(20), u16le(20), u16le(0), u16le(method),
+        u16le(0), u16le(0x4E21), u32le(crc), u32le(data.length), u32le(raw.length),
+        u16le(nameBytes.length), u16le(0), u16le(0), u16le(0), u16le(0), u32le(0),
+        u32le(localOff), nameBytes
+      ]);
+      lfhParts.push(lfh, data);
+      cdParts.push(cdfh);
+      localOff += lfh.length + data.length;
+      count++;
+    }
+
+    const sec1 = concatBytes(lfhParts);
+    const cd = concatBytes(cdParts);
+    const eocdForHash = buildEocd(count, cd.length, sec1.length);
+    const sigBlock = await buildApkSigBlockV2(sec1, cd, eocdForHash, privKey, certDer, certInfo.spkiBytes);
+    const finalEocd = buildEocd(count, cd.length, sec1.length + sigBlock.length);
+    return concatBytes([sec1, sigBlock, cd, finalEocd]);
+  }
+
+  // ------------------------------------------------------------------------
+  // === END VERBATIM APK ENGINE ===
+
+      const APK_PREF_PREFIX = "htz_apk_web_";
+      const apkLsGet = (k, d = "") => { try { const v = localStorage.getItem(APK_PREF_PREFIX + k); return v === null ? d : v; } catch { return d; } };
+      const apkLsSet = (k, v) => { try { localStorage.setItem(APK_PREF_PREFIX + k, v); } catch {} };
+
+      const helpBtn = document.getElementById("helpBtn");
+      const helpModal = document.getElementById("helpModal");
+      const helpCloseBtn = document.getElementById("helpCloseBtn");
+      const helpOkBtn = document.getElementById("helpOkBtn");
+      const langSelect = document.getElementById("langSelect");
+      const emptyDropzone = document.getElementById("emptyDropzone");
+      const downloadApkTopBtn = document.getElementById("downloadApkTopBtn");
+      const convertApkBtn = document.getElementById("convertApkBtn");
+      const apkPackageInput = document.getElementById("apkPackageInput");
+      const apkVersionInput = document.getElementById("apkVersionInput");
+      const apkSuffixInput = document.getElementById("apkSuffixInput");
+      const apkRememberSwitch = document.getElementById("apkRememberSwitch");
+      const apkSwapFGSwitch = document.getElementById("apkSwapFGSwitch");
+      const apkDupWarnBox = document.getElementById("apkDupWarnBox");
+      const apkQuickSuffixBtn = document.getElementById("apkQuickSuffixBtn");
+      const apkApplySuffixBtn = document.getElementById("apkApplySuffixBtn");
+      const apkMoreToggleBtn = document.getElementById("apkMoreToggleBtn");
+      const apkMoreBox = document.getElementById("apkMoreBox");
+      const apkHistoryToggleBtn = document.getElementById("apkHistoryToggleBtn");
+      const apkHistoryTitle = document.getElementById("apkHistoryTitle");
+      const apkHistoryArrow = document.getElementById("apkHistoryArrow");
+      const apkHistoryBody = document.getElementById("apkHistoryBody");
+      const apkStatusBox = document.getElementById("apkStatusBox");
+      const externalHtzBanner = document.getElementById("externalHtzBanner");
+      const externalHtzThumb = document.getElementById("externalHtzThumb");
+      const externalHtzMeta = document.getElementById("externalHtzMeta");
+
+      // Expose to els for loadImageIntoPipeline
+      els.displayCanvas = document.getElementById('displayCanvas');
+      els.emptyDropzone = emptyDropzone;
+      els.externalHtzBanner = externalHtzBanner;
+      els.convertApkBtn = convertApkBtn;
+      els.downloadApkTopBtn = downloadApkTopBtn;
+
+      const UI_I18N = {
+        tr: {
+          appTitle: "HTZ & APK Studio",
+          upload: "Yükle",
+          emptyTitle: "Yeşil ekranlı telefon görseli veya .HTZ yükleyin",
+          emptySub: "PNG / JPG / WebP mockup seçerseniz kenar, radyus ve katmanlar otomatik çıkarılır. Mevcut bir .htz / .zip yüklerseniz doğrudan imzalı .APK (HiShoot2i V2) üretebilirsiniz.",
+          chip1: "1. Kenar & Radyus",
+          chip2: "2. Ön Plan & Yansıma",
+          chip3: "3. .HTZ / .APK",
+          algoStatus: "Başlamak için yeşil ekranlı bir telefon görseli veya .htz dosyası yükleyin.",
+          helpTitle: "HTZ & APK Studio Nasıl Çalışır?",
+          helpSub: "Yeşil ekranlı telefon mockup görselinden tek adımda HiShoot2i V2 uyumlu .HTZ ve imzalı .APK üretin.",
+          helpS1T: "1. Görsel veya .HTZ Yükleyin",
+          helpS1D: "Yeşil ekranlı bir telefon görseli (PNG/JPG/WebP) yüklediğinizde algoritma ekran kenarlarını, köşe radyusunu ve kamerayı otomatik algılar. Doğrudan hazır bir .htz / .zip yüklerseniz APK dönüştürücü sekmesi açılır.",
+          helpS2T: "2. Katmanlar & İnce Ayar",
+          helpS2D: "Algoritma: Kenar çizgileri ve köşe noktalarını kontrol edin (varsayılan kaydırma 0 px). frame.png: Ekranı oyulmuş gövde. Ön Plan: Kamera deliği, Dinamik Ada ve parmakları ayırın, sadece ekran içinde çalışan sürekli çizgi fırçasıyla düzeltin. glare.png: Cam yansımalarını kontrastla çıkarın.",
+          helpS3T: "3. Yakınlaştırma & Büyüteç",
+          helpS3D: "Mobilde iki parmakla yakınlaştırıp sürükleyebilir, masaüstünde tekerlek veya − / + düğmelerini kullanabilirsiniz. Büyüteç ile kenar piksellerini yakından inceleyin.",
+          helpS4T: "4. .HTZ ve .APK (HiShoot2i V2)",
+          helpS4D: ".HTZ İndir: 5 kök dosyalı (frame, shadow, glare, preview, template.json) standart paket. .APK Oluştur: Aynı paket adını iki kez kullanırsanız önceki şablonun üzerine yazılır; farklı ad veya son ek (01) kullanın.",
+          helpOk: "Anladım",
+          panel3Title: "3. HTZ & APK Paketleyici",
+          copyJson: "JSON Kopyala",
+          tplName: "Şablon Adı",
+          tplAuthor: "Yazar",
+          pkgName: "APK Paket Adı (HiShoot2i V2)",
+          remember: "İsim ve paket adını hatırla",
+          swapFG: "Swap Frame & Glare",
+          more: "Daha fazla seçenek",
+          less: "Daha az seçenek",
+          version: "Sürüm",
+          suffix: "Paket Son Eki",
+          addSuffix: "+ Takı Ekle",
+          dupWarn: "Bu paket adı daha önce kullanıldı! Aynı paket adı yeni şablon oluşturmaz, öncekini günceller.",
+          history: "Önceki Paket Adları",
+          convertApk: "APK Oluştur ve İndir (HiShoot2i V2)",
+          themeAuto: "Oto",
+          themeLight: "Beyaz",
+          themeDark: "Siyah",
+          loupe: "Büyüteç",
+          detail: "Detay ▾",
+          tabAlgo: "Algoritma",
+          tabFg: "Ön Plan"
+        },
+        en: {
+          appTitle: "HTZ & APK Studio",
+          upload: "Upload",
+          emptyTitle: "Upload a green-screen phone image or .HTZ",
+          emptySub: "Upload a PNG / JPG / WebP mockup to detect screen edges, corner radii, and layers automatically — or drop an existing .htz / .zip to convert straight into a signed .APK (HiShoot2i V2).",
+          chip1: "1. Edges & Radius",
+          chip2: "2. Foreground & Glare",
+          chip3: "3. .HTZ / .APK",
+          algoStatus: "Upload a green-screen device image or an .htz file to begin.",
+          helpTitle: "How HTZ & APK Studio Works",
+          helpSub: "Turn a green-screen phone mockup into a HiShoot2i V2 .HTZ archive and signed .APK in one workspace.",
+          helpS1T: "1. Upload Image or .HTZ",
+          helpS1D: "Drop a green-screen mockup (PNG/JPG/WebP) to auto-detect edges, corner radius, and camera cutout. Drop an existing .htz / .zip to jump straight into APK conversion.",
+          helpS2T: "2. Layers & Fine-Tuning",
+          helpS2D: "Algorithm: Inspect edge lines & corner intersections (default offset 0 px). frame.png: Carved device frame. Foreground: Separate camera hole, Dynamic Island & fingers using a continuous stroke brush restricted to the screen cutout. glare.png: Extract glass reflections by contrast.",
+          helpS3T: "3. Pinch-Zoom & Loupe",
+          helpS3D: "Pinch with two fingers to zoom on mobile, or use scroll wheel / − + buttons on desktop. Toggle Loupe to inspect exact edge pixels.",
+          helpS4T: "4. .HTZ & .APK (HiShoot2i V2)",
+          helpS4D: ".HTZ: Standard 5-file root ZIP (frame, shadow, glare, preview, template.json). .APK: Signed v1+v2 HiShoot2i V2 package (API 36). Reusing the same package name updates the previous template instead of adding a new one.",
+          helpOk: "Got it",
+          panel3Title: "3. HTZ & APK Packager",
+          copyJson: "Copy JSON",
+          tplName: "Template Name",
+          tplAuthor: "Author",
+          pkgName: "APK Package Name (HiShoot2i V2)",
+          remember: "Remember name and package name",
+          swapFG: "Swap Frame & Glare",
+          more: "More options",
+          less: "Fewer options",
+          version: "Version",
+          suffix: "Package Suffix",
+          addSuffix: "+ Add Suffix",
+          dupWarn: "This package name was used before! Reusing it updates the existing template instead of creating a new one.",
+          history: "Previous Package Names",
+          convertApk: "Build & Download APK (HiShoot2i V2)",
+          themeAuto: "Auto",
+          themeLight: "Light",
+          themeDark: "Dark",
+          loupe: "Loupe",
+          detail: "Details ▾",
+          tabAlgo: "Algorithm",
+          tabFg: "Foreground"
+        }
+      };
+
+      let curLang = apkLsGet("lang", "tr");
+      if (!LANGUAGES.some(l => l.code === curLang)) curLang = "tr";
+      let apkMoreOpen = false;
+      let apkHistoryOpen = false;
+
+      function uiT(k) {
+        const dict = UI_I18N[curLang] || UI_I18N.en;
+        return dict[k] || UI_I18N.en[k] || k;
+      }
+
+      // Populate language dropdown from verbatim LANGUAGES list
+      LANGUAGES.forEach(l => {
+        const opt = document.createElement("option");
+        opt.value = l.code;
+        opt.textContent = l.name;
+        langSelect.appendChild(opt);
+      });
+      langSelect.value = curLang;
+
+      function refreshThemeBtnLabel() {
+        const map = { auto: uiT("themeAuto"), light: uiT("themeLight"), dark: uiT("themeDark") };
+        const sp = els.themeBtn.querySelector("span");
+        if (sp) sp.textContent = map[state.themePref] || uiT("themeAuto");
+      }
+
+      function applyLanguage() {
+        document.documentElement.lang = curLang;
+        document.documentElement.dir = RTL_LANGS.has(curLang) ? "rtl" : "ltr";
+        const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+        set("appTitle", uiT("appTitle"));
+        set("uploadBtnText", uiT("upload"));
+        set("emptyTitle", uiT("emptyTitle"));
+        set("emptySub", uiT("emptySub"));
+        set("emptyChip1", uiT("chip1"));
+        set("emptyChip2", uiT("chip2"));
+        set("emptyChip3", uiT("chip3"));
+        if (!state.srcImg && !state.externalHtz) set("algoStatusMsg", uiT("algoStatus"));
+        set("helpModalTitle", uiT("helpTitle"));
+        set("helpModalSub", uiT("helpSub"));
+        set("helpStep1T", uiT("helpS1T"));
+        set("helpStep1D", uiT("helpS1D"));
+        set("helpStep2T", uiT("helpS2T"));
+        set("helpStep2D", uiT("helpS2D"));
+        set("helpStep3T", uiT("helpS3T"));
+        set("helpStep3D", uiT("helpS3D"));
+        set("helpStep4T", uiT("helpS4T"));
+        set("helpStep4D", uiT("helpS4D"));
+        set("helpOkBtn", uiT("helpOk"));
+        set("lblPanel3Title", uiT("panel3Title"));
+        set("copyJsonBtn", uiT("copyJson"));
+        set("lblTplName", uiT("tplName"));
+        set("lblTplAuthor", uiT("tplAuthor"));
+        set("lblPkgName", uiT("pkgName"));
+        set("lblRemember", uiT("remember"));
+        set("lblSwapFG", uiT("swapFG"));
+        set("apkMoreToggleBtn", apkMoreOpen ? uiT("less") : uiT("more"));
+        set("lblVersion", uiT("version"));
+        set("lblSuffix", uiT("suffix"));
+        set("apkDupWarnText", uiT("dupWarn"));
+        set("apkQuickSuffixBtn", `${uiT("addSuffix")} (${apkSuffixInput.value.trim() || "01"})`);
+        set("convertApkBtn", uiT("convertApk"));
+        set("toggleInfoBtn", uiT("detail"));
+        const loupeSpan = els.loupeBtn.querySelector("span");
+        if (loupeSpan) loupeSpan.textContent = uiT("loupe");
+        const algoTab = document.querySelector('[data-view="algo"]');
+        if (algoTab) algoTab.textContent = uiT("tabAlgo");
+        const fgTab = document.querySelector('[data-view="fg"]');
+        if (fgTab) fgTab.textContent = uiT("tabFg");
+        refreshThemeBtnLabel();
+        renderApkHistory();
+      }
+
+      langSelect.addEventListener("change", () => {
+        curLang = langSelect.value;
+        apkLsSet("lang", curLang);
+        applyLanguage();
+      });
+
+      // Help modal handlers
+      function openHelpModal() { helpModal.classList.remove("hidden"); }
+      function closeHelpModal() { helpModal.classList.add("hidden"); }
+      helpBtn.addEventListener("click", openHelpModal);
+      helpCloseBtn.addEventListener("click", closeHelpModal);
+      helpOkBtn.addEventListener("click", closeHelpModal);
+      helpModal.addEventListener("click", (e) => { if (e.target === helpModal) closeHelpModal(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeHelpModal(); });
+
+      // APK package history & helpers
+      function setApkStatus(msg, kind = "info") {
+        apkStatusBox.textContent = msg;
+        apkStatusBox.className = "apk-status show " + kind;
+      }
+      function defaultPackageName(name) {
+        const slug = String(name || "phone_template").toLowerCase()
+          .replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "") || "phone_template";
+        const safe = /^[0-9]/.test(slug) ? "t_" + slug : slug;
+        return `com.htzstudio.template.${safe}`;
+      }
+      function sanitizePackageName(pkg, fallbackName) {
+        const cleaned = String(pkg || "").toLowerCase().replace(/[^a-z0-9._]/g, "").replace(/\.+/g, ".").replace(/^\.+|\.+$/g, "");
+        const parts = cleaned.split(".").filter(Boolean).map(p => /^[0-9]/.test(p) ? "t" + p : p);
+        if (parts.length < 2) return defaultPackageName(fallbackName);
+        return parts.join(".");
+      }
+      function getApkHistory() {
+        try { const arr = JSON.parse(apkLsGet("history", "[]")); return Array.isArray(arr) ? arr : []; } catch { return []; }
+      }
+      function saveApkHistory(arr) {
+        apkLsSet("history", JSON.stringify(arr.slice(0, 60)));
+      }
+      function recordApkHistory(pkg) {
+        const hist = getApkHistory().filter(x => x !== pkg);
+        hist.unshift(pkg);
+        saveApkHistory(hist);
+      }
+      function checkApkDup() {
+        const cur = apkPackageInput.value.trim().toLowerCase();
+        const dup = !!cur && getApkHistory().some(x => x.toLowerCase() === cur);
+        apkDupWarnBox.classList.toggle("show", dup);
+        apkQuickSuffixBtn.textContent = `${uiT("addSuffix")} (${apkSuffixInput.value.trim() || "01"})`;
+      }
+      function renderApkHistory() {
+        const hist = getApkHistory();
+        apkHistoryTitle.textContent = `${uiT("history")} (${hist.length})`;
+        if (!hist.length) {
+          apkHistoryBody.innerHTML = `<div class="text-[10px] text-muted py-1">—</div>`;
+          return;
+        }
+        apkHistoryBody.innerHTML = hist.map(p =>
+          `<button type="button" data-hist-pkg="${escapeHtml(p)}" class="w-full text-left px-2 py-1 rounded border surface-card text-[10px] mono hover:opacity-80 truncate">${escapeHtml(p)}</button>`
+        ).join("");
+        apkHistoryBody.querySelectorAll("[data-hist-pkg]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            apkPackageInput.value = btn.dataset.histPkg;
+            checkApkDup();
+          });
+        });
+      }
+      function applyApkSuffix() {
+        const sfx = (apkSuffixInput.value.trim() || "01").replace(/[^a-zA-Z0-9_]/g, "");
+        if (!sfx) return;
+        apkLsSet("suffix", sfx);
+        const cur = apkPackageInput.value.trim() || defaultPackageName(els.tplName.value);
+        apkPackageInput.value = cur.endsWith(sfx) ? cur : `${cur}${sfx}`;
+        checkApkDup();
+      }
+
+      // Restore remembered APK preferences
+      apkRememberSwitch.checked = apkLsGet("remember", "1") !== "0";
+      apkSwapFGSwitch.checked = apkLsGet("swapFG", "1") !== "0";
+      apkSuffixInput.value = apkLsGet("suffix", "01") || "01";
+      if (apkRememberSwitch.checked) {
+        const savedName = apkLsGet("name", "");
+        const savedPkg = apkLsGet("pkg", "");
+        if (savedName) els.tplName.value = savedName;
+        if (savedPkg) apkPackageInput.value = savedPkg;
+        els.tplAuthor.value = apkLsGet("author", "HTZ Studio") || "HTZ Studio";
+        apkVersionInput.value = apkLsGet("version", "0.1") || "0.1";
+      }
+
+      apkRememberSwitch.addEventListener("change", () => apkLsSet("remember", apkRememberSwitch.checked ? "1" : "0"));
+      apkSwapFGSwitch.addEventListener("change", () => apkLsSet("swapFG", apkSwapFGSwitch.checked ? "1" : "0"));
+      apkMoreToggleBtn.addEventListener("click", () => {
+        apkMoreOpen = !apkMoreOpen;
+        apkMoreBox.classList.toggle("hidden", !apkMoreOpen);
+        apkMoreToggleBtn.textContent = apkMoreOpen ? uiT("less") : uiT("more");
+      });
+      apkHistoryToggleBtn.addEventListener("click", () => {
+        apkHistoryOpen = !apkHistoryOpen;
+        apkHistoryBody.classList.toggle("hidden", !apkHistoryOpen);
+        apkHistoryArrow.textContent = apkHistoryOpen ? "▴" : "▾";
+      });
+      apkQuickSuffixBtn.addEventListener("click", applyApkSuffix);
+      apkApplySuffixBtn.addEventListener("click", applyApkSuffix);
+      apkPackageInput.addEventListener("input", checkApkDup);
+      apkSuffixInput.addEventListener("input", () => {
+        if (apkSuffixInput.value.trim()) apkLsSet("suffix", apkSuffixInput.value.trim());
+        checkApkDup();
+      });
+
+      // Sync package name suggestion when user edits template name (if not manually diverged)
+      els.tplName.addEventListener("input", () => {
+        if (!apkRememberSwitch.checked) {
+          apkPackageInput.value = defaultPackageName(els.tplName.value);
+          checkApkDup();
+        }
+      });
+
+      // Direct .HTZ / .ZIP file loader
+      async function loadExternalHtzFile(file) {
+        try {
+          setApkStatus("HTZ okunuyor...", "info");
+          const buf = await file.arrayBuffer();
+          const entries = await readZip(buf);
+          const findEntry = (name) => {
+            if (entries[name]) return entries[name];
+            const lower = name.toLowerCase();
+            const k = Object.keys(entries).find(x => x.split("/").pop().toLowerCase() === lower);
+            return k ? entries[k] : null;
+          };
+          const frame = findEntry("frame.png");
+          const shadow = findEntry("shadow.png");
+          const glare = findEntry("glare.png");
+          const preview = findEntry("preview.png");
+          const cfgRaw = findEntry("template.json") || findEntry("template.cfg");
+          if (!frame || !preview || !cfgRaw) {
+            throw new Error("HTZ içinde frame.png, preview.png veya template.json eksik.");
+          }
+          const cfg = JSON.parse(new TextDecoder().decode(cfgRaw));
+          state.externalHtz = {
+            fileName: file.name,
+            frame,
+            shadow: shadow || glare || new Uint8Array(0),
+            glare: glare || new Uint8Array(0),
+            preview,
+            cfg
+          };
+          // Show preview in banner & unlock APK buttons
+          externalHtzThumb.src = URL.createObjectURL(new Blob([preview], { type: "image/png" }));
+          externalHtzMeta.innerHTML =
+            `<div><strong class="text-main">${escapeHtml(file.name)}</strong></div>` +
+            `<div>${cfg.template_width || "?"} × ${cfg.template_height || "?"} px · ${escapeHtml(cfg.name || "-")}</div>`;
+          externalHtzBanner.classList.remove("hidden");
+          els.jsonPreview.textContent = JSON.stringify(cfg, null, 2);
+          els.coordLT.textContent = `${cfg.left_top_x ?? 0}, ${cfg.left_top_y ?? 0}`;
+          els.coordRT.textContent = `${cfg.right_top_x ?? 0}, ${cfg.right_top_y ?? 0}`;
+          els.coordLB.textContent = `${cfg.left_bottom_x ?? 0}, ${cfg.left_bottom_y ?? 0}`;
+          els.coordRB.textContent = `${cfg.right_bottom_x ?? 0}, ${cfg.right_bottom_y ?? 0}`;
+          if (!apkRememberSwitch.checked && cfg.name) {
+            els.tplName.value = cfg.name;
+            apkPackageInput.value = defaultPackageName(cfg.name);
+            if (cfg.author) els.tplAuthor.value = cfg.author;
+          }
+          convertApkBtn.disabled = false;
+          downloadApkTopBtn.disabled = false;
+          setMobileCtrlTab("htz");
+          checkApkDup();
+          setApkStatus("HTZ doğrulandı. APK oluşturmaya hazır.", "ok");
+          showToast(`${file.name} APK için yüklendi.`);
+        } catch (err) {
+          setApkStatus("Hata: " + err.message, "err");
+          showToast("HTZ okunamadı: " + err.message, true);
+        }
+      }
+
+      // Unified file router (accepts images AND .htz/.zip archives)
+      function routeUploadedFile(file) {
+        if (!file) return;
+        const lower = (file.name || "").toLowerCase();
+        if (lower.endsWith(".htz") || lower.endsWith(".zip") || file.type === "application/zip") {
+          loadExternalHtzFile(file);
+          return;
+        }
+        const img = new Image();
+        img.onload = () => {
+          const cleanName = (file.name || "Phone_Template_01").replace(/\.[^.]+$/, "").replace(/\s+/g, "_");
+          els.tplName.value = cleanName;
+          loadImageIntoPipeline(img);
+          if (!apkRememberSwitch.checked) {
+            apkPackageInput.value = defaultPackageName(cleanName);
+            checkApkDup();
+          }
+        };
+        img.onerror = () => showToast("Görsel okunamadı.", true);
+        img.src = URL.createObjectURL(file);
+      }
+
+      // Hook empty-state dropzone & fileInput
+      emptyDropzone.addEventListener("click", () => els.fileInput.click());
+      emptyDropzone.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") els.fileInput.click(); });
+      emptyDropzone.addEventListener("dragover", e => { e.preventDefault(); emptyDropzone.classList.add("dragover"); });
+      emptyDropzone.addEventListener("dragleave", () => emptyDropzone.classList.remove("dragover"));
+      emptyDropzone.addEventListener("drop", e => {
+        e.preventDefault();
+        emptyDropzone.classList.remove("dragover");
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) routeUploadedFile(e.dataTransfer.files[0]);
+      });
+
+      // Override change listener for fileInput to support both images and .htz/.zip
+      els.fileInput.addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (f) routeUploadedFile(f);
+        e.target.value = "";
+      });
+
+      // Also support dropping onto canvasDropZone when an image is already open
+      els.canvasDropZone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) routeUploadedFile(f);
+      });
+
+      // Unified APK Builder (from either live editor OR uploaded .htz/.zip)
+      async function runBuildAndDownloadApk() {
+        if (!state.externalHtz && (!state.srcImg || !state.analysis)) {
+          showToast("Önce bir görsel veya .htz dosyası yükleyin.", true);
+          return;
+        }
+        convertApkBtn.disabled = true;
+        downloadApkTopBtn.disabled = true;
+        setApkStatus("APK paketleniyor ve v1 + v2 imzalanıyor...", "info");
+        try {
+          const tName = els.tplName.value.trim() || "Phone_Template_01";
+          const pkg = sanitizePackageName(apkPackageInput.value.trim() || defaultPackageName(tName), tName);
+          const author = els.tplAuthor.value.trim() || "HTZ Studio";
+          const version = apkVersionInput.value.trim() || "0.1";
+          const suffix = apkSuffixInput.value.trim() || "01";
+
+          apkLsSet("suffix", suffix);
+          if (apkRememberSwitch.checked) {
+            apkLsSet("name", tName);
+            apkLsSet("pkg", pkg);
+            apkLsSet("author", author);
+            apkLsSet("version", version);
+          }
+          recordApkHistory(pkg);
+          renderApkHistory();
+          checkApkDup();
+
+          let frameBytes, glareBytes, shadowBytes, previewBytes, cfgObj;
+          if (state.externalHtz) {
+            frameBytes = state.externalHtz.frame;
+            glareBytes = state.externalHtz.glare;
+            shadowBytes = state.externalHtz.shadow;
+            previewBytes = state.externalHtz.preview;
+            cfgObj = Object.assign({}, state.externalHtz.cfg, { name: tName, author });
+          } else {
+            const [fb, gb, sb, pb] = await Promise.all([
+              canvasToUint8(state.frameCanvas),
+              canvasToUint8(state.glareCanvas),
+              canvasToUint8(state.shadowCanvas),
+              canvasToUint8(state.previewCanvas)
+            ]);
+            frameBytes = fb; glareBytes = gb; shadowBytes = sb; previewBytes = pb;
+            cfgObj = buildTemplateJson();
+            cfgObj.name = tName;
+            cfgObj.author = author;
+          }
+
+          const iconBytes = await makeLauncherIcon(previewBytes);
+          const entries = {
+            "AndroidManifest.xml": buildBinaryManifest(pkg, 1, version, 21, 36),
+            "resources.arsc": buildResourcesArsc(pkg, tName),
+            "classes.dex": await buildMinimalDex(),
+            "assets/template.cfg": utf8(JSON.stringify(cfgObj, null, 2)),
+            "res/drawable/frame.png": (apkSwapFGSwitch.checked && glareBytes.length) ? glareBytes : frameBytes,
+            "res/drawable/glare.png": apkSwapFGSwitch.checked ? frameBytes : (glareBytes.length ? glareBytes : shadowBytes),
+            "res/drawable/shadow.png": shadowBytes,
+            "res/drawable/preview.png": previewBytes,
+            "res/mipmap-xxxhdpi/ic_launcher.png": iconBytes
+          };
+
+          const apkBytes = await buildSignedApk(entries);
+          const blob = new Blob([apkBytes], { type: "application/vnd.android.package-archive" });
+          const safeFile = tName.replace(/[^a-zA-Z0-9._-]/g, "_") || "Phone_Template_01";
+          triggerDownload(blob, `${safeFile}.apk`);
+
+          setApkStatus(`Hazır! ${safeFile}.apk (${(apkBytes.length / 1024).toFixed(1)} KB) — ${pkg}`, "ok");
+          showToast(`${safeFile}.apk indirildi.`);
+        } catch (err) {
+          setApkStatus("APK oluşturulamadı: " + err.message, "err");
+          showToast("APK hatası: " + err.message, true);
+        } finally {
+          convertApkBtn.disabled = false;
+          downloadApkTopBtn.disabled = false;
+        }
+      }
+
+      convertApkBtn.addEventListener("click", runBuildAndDownloadApk);
+      downloadApkTopBtn.addEventListener("click", runBuildAndDownloadApk);
+
+      // Patch theme button text refresh on click to follow active language
+      const origThemeFn = applyTheme;
+      applyTheme = function() {
+        origThemeFn();
+        refreshThemeBtnLabel();
+      };
+
+      // Disable .HTZ button until image is loaded
+      els.downloadHtzBtn.disabled = true;
+      checkApkDup();
+      applyLanguage();
+    })();
+  </script>
+</body>
+</html>
